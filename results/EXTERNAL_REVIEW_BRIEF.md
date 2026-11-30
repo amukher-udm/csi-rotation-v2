@@ -83,29 +83,68 @@ change to the antenna is not a common filter. We can argue this but cannot test 
 
 **Intended scope.** A short measurement paper or letter, not a full systems paper.
 
-## 4. Prior work we know of (abstract-level reading; please verify)
+## 4. Prior work we know of (please verify)
 
-- **Signal-domain CSI obfuscation:** Cominelli et al., "IEEE 802.11 CSI randomization to preserve
-  location privacy," Computer Networks 2021 (and WiNTECH 2020); AntiSense, Computer Communications
-  2022; WiCloak, IPSN 2024; seemoo-lab csicloak.
-- **Attack on signal-domain obfuscation:** Stephan, Euchner, ten Brink, "CSI Obfuscation:
-  Single-Antenna Transmitters Can Not Hide from Adversarial Multi-Antenna Radio Localization
-  Systems," arXiv 2508.02553.
-- **Environment-domain obfuscation:** IRShield, IEEE S&P 2022 (arXiv 2112.01967); later RIS-based
-  masks.
-- **Antenna-state randomisation for other goals:** Pan et al., rotating or reconfigurable antenna
-  for secret-key generation and man-in-the-middle resistance (arXiv 2106.02731, 2007.03201);
-  reconfigurable-antenna secrecy capacity (arXiv 1402.0993); smart-antenna beam switching against
-  RSS localisation (T. Wang, Virginia Tech dissertation).
-- **Rotatable / movable antenna security:** arXiv 2504.10473, 2412.19656 (theory and simulation).
-- **Mechanical Wi-Fi antennas for performance:** Twirl (MobiSys 2017 poster); Hermes (MobiWac
-  2018); Gowda et al., "If WiFi APs Could Move"; Taya et al., CCNC 2026 (arXiv 2601.18256).
+Marked **[read]** where we read the body text (in some cases partly through an automated
+summary), **[abstract]** where we only saw the abstract or a search summary.
+
+- **Signal-domain CSI obfuscation.**
+  - Cominelli et al., "IEEE 802.11 CSI randomization to preserve location privacy," Computer
+    Networks 2021 **[read]**. Note the threat differs from ours: the attacker has a hidden
+    receiver and a neural network and localises a *person* in a room (device-free, 32 target
+    positions) from how the body perturbs the AP-to-receiver CSI. The transmitter randomises the
+    waveform; accuracy falls below 5 %.
+  - AntiSense (Computer Communications 2022), WiCloak (IPSN 2024), seemoo-lab csicloak
+    **[abstract]**. WiCloak reportedly injects a fake channel at the transmitter to protect the
+    *device's* location.
+- **Attack on signal-domain obfuscation.** Stephan, Euchner, ten Brink, arXiv 2508.02553
+  **[read]**. A single-antenna device convolves its signal with a random sequence. A 32-antenna
+  base station (four distributed 2x4 arrays, industrial hall, about 21,000 samples) removes it,
+  because the sequence is common to every receive antenna and appears as a rank-one factor.
+  Reported fingerprinting error: 0.12 m original, 3.21 m obfuscated, 0.11 m recovered (check
+  Table III). Triangulation was barely affected by the obfuscation in the first place. The paper
+  does not discuss defences that change the physical channel; it names multi-antenna devices
+  using directivity as future work.
+- **Environment-domain obfuscation.** IRShield, IEEE S&P 2022, arXiv 2112.01967 **[read]**. A
+  256-element reflecting surface next to the router is randomised 20 times a second. The goal is
+  hiding *human motion* from a passive eavesdropper (detection falls to 5 % or less), not location
+  or link identity; the authors say other sensing classes "may also" be protected but did not test
+  this. It does not quantify how different the channel is between surface states.
+- **Antenna-state randomisation for key generation.**
+  - Pan et al., arXiv 2106.02731 **[read]**: an electronically reconfigurable antenna switches
+    mode every probing round to resist man-in-the-middle key recovery. A rotating log-periodic
+    antenna appears only in simulation. The analysis assumes modes are independent and concedes
+    correlation between modes; no correlation is measured.
+  - "iJam with Channel Randomization" demo, arXiv 2007.03201 **[read]**: a log-periodic antenna
+    on a stepper motor, five modes, against a two-antenna eavesdropper. Qualitative results only.
+  - Reconfigurable-antenna secrecy capacity (arXiv 1402.0993) and smart-antenna beam switching
+    against RSS localisation (T. Wang, Virginia Tech dissertation) **[abstract]**.
+- **Rotatable / movable antenna security:** arXiv 2504.10473, 2412.19656 **[abstract]** (theory
+  and simulation).
+- **Mechanical Wi-Fi antennas for performance.**
+  - Taya et al., CCNC 2026, arXiv 2601.18256 **[read]**: servo-driven yaw and roll on two
+    antennas, tuned by Bayesian optimisation. One line-of-sight link at 2 m; capacity varies by
+    about 70 Mbps with orientation; no comparison numbers against random search.
+  - Twirl (MobiSys 2017 poster) **[abstract]**: up to 1.8x throughput from re-orienting an AP's
+    antenna and base. Hermes (MobiWac 2018) **[read]** only cites this; it is about AP position.
+  - Gowda et al., "If WiFi APs Could Move" **[abstract]**.
+- **Rotatable-antenna channel models.** Tutorial arXiv 2603.25559 **[read, partly via summary]**:
+  rotation is modelled as a directional gain pattern plus polarisation matching, with antenna
+  position fixed. Prototypes are single-link demonstrations (5.8 GHz, about 7 dB SNR gain from
+  tracking a receiver). No privacy use is discussed.
 - **Device fingerprinting that ignores the channel:** micro-CSI / DeepCRF (arXiv 2411.06925);
-  RF-Veil (SIGMETRICS 2021).
-- **Rotatable-antenna channel models:** tutorial arXiv 2603.25559 and references.
+  RF-Veil (SIGMETRICS 2021) **[abstract]**.
+- **Survey.** "A Survey of Wireless Sensing Security from a Role-Based View," arXiv 2412.03064
+  **[read, partly via summary]**: lists signal-domain, RIS and MIMO defences; we found no
+  antenna-rotation, antenna-movement or reconfigurable-antenna defence in it.
+- **The ICWMC 2023 paper** **[read]**: contains no privacy, unlinkability or obfuscation claim, no
+  same-location cross-angle statistics, and no prediction or diversity analysis. Its stated future
+  work is reducing probe overhead and high-mobility evaluation.
 
-We found no work that uses mechanical re-orientation of a stock antenna for CSI unlinkability, and
-none that evaluates an antenna-domain defence against link re-identification on hundreds of links.
+We found no work that uses mechanical re-orientation of a stock antenna for CSI unlinkability,
+none that evaluates an antenna-domain defence against link re-identification on hundreds of links,
+and none in the antenna-randomisation literature that measures how independent or predictable the
+channel is across antenna states.
 
 ## 5. Weaknesses we already know
 
@@ -113,7 +152,9 @@ none that evaluates an antenna-domain defence against link re-identification on 
    A practical defence needs many distinct states. The number available depends on the angular
    coherence width, which 30-degree steps cannot measure.
 2. **Single-antenna sniffer.** Angle-of-arrival or multi-antenna attackers cannot be tested, and a
-   hinge rotation barely changes the arrival angle.
+   hinge rotation barely changes the arrival angle. In arXiv 2508.02553, triangulation was the
+   localisation method least affected by obfuscation, which suggests geometric attackers are the
+   hard case for any CSI-level defence.
 3. **One AP.** Device (radiometric) fingerprints are not addressed.
 4. **The "links" differ by sniffer position, not transmitter position.** Each location is a
    distinct transmitter-sniffer geometry.
@@ -133,6 +174,15 @@ Findings 2 to 5 contradict that for a hinge-mounted commodity antenna at 30-degr
 privacy result would then be one consequence among several (diversity gain following order
 statistics; no prediction shortcut).
 
+A second alternative, suggested by the reading in section 4: the antenna-randomisation literature
+(key generation, challenge-response authentication, channel randomisation) *assumes* that antenna
+states give independent, unpredictable channels and does not measure it. Findings 2 to 4 are a
+direct measurement of that assumption on 415 links: states 30 degrees apart are statistically
+independent, five states behave like about 4.3 independent ones for location-pair collisions, and
+no model predicts one state from the others. That could be framed as "an empirical basis for
+antenna-state channel randomisation," with privacy, key generation and authentication as
+applications.
+
 ## 7. Questions for you
 
 1. Is there prior work that already shows antenna re-orientation, antenna switching or any
@@ -142,7 +192,7 @@ statistics; no prediction shortcut).
    and IRShield?
 3. Given the weaknesses in section 5, is the claim in section 3 publishable as scoped? Which
    weakness is fatal, if any?
-4. Is the framing in section 6 stronger, weaker, or better combined with section 3?
+4. Are the two framings in section 6 stronger, weaker, or better combined with section 3?
 5. Is the novelty sufficiently separate from the ICWMC 2023 paper?
 6. What is the smallest additional analysis **on this dataset** that would most strengthen the
    paper? New measurements are not possible.

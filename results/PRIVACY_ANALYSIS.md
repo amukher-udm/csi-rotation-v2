@@ -55,6 +55,26 @@ Numbers: `S2_privacy.json`, script `src/s2_privacy.py`.
 | Mechanical Wi-Fi antennas for performance | Twirl (MobiSys 2017 poster), Hermes (MobiWac 2018), Taya et al. (CCNC 2026) | Re-orient for throughput | Show the hardware is practical; none looks at privacy |
 | ICWMC 2023 (RCSI-AS) | this dataset | Rotation as extra authentication evidence | Same data and mechanism, opposite objective |
 
+**Corrections after reading the closest papers in full** (details and read status per paper are in
+`EXTERNAL_REVIEW_BRIEF.md`, section 4):
+
+- Cominelli et al. protect the location of a *person* (device-free localisation by a hidden
+  receiver), not a link or device signature. It is the same family of defence but a different
+  threat from the one tested here.
+- IRShield hides *human motion*, not location, and does not measure how different the channel is
+  between states.
+- In Pan et al. the mechanical rotation is simulated; the experiments use an electronically
+  reconfigurable antenna. The iJam demo does rotate a log-periodic antenna, with five modes and
+  qualitative results. Both assume antenna states give independent channels and neither measures it.
+- arXiv 2508.02553 does not consider physical-channel defences, and its triangulation attacker
+  was barely affected by obfuscation at all. A geometric multi-antenna attacker is the hard case
+  for rotation too.
+- Taya et al. and the rotatable-antenna tutorial report single line-of-sight links only.
+- The ICWMC paper contains no privacy claim and no same-location cross-angle statistics.
+
+A consequence: the measured independence and unpredictability of antenna states is itself new for
+the antenna-randomisation literature, which assumes it.
+
 I found no work that uses mechanical re-orientation of a stock antenna as a CSI obfuscation
 defence, and none that evaluates any antenna-domain defence against link re-identification on
 hundreds of real links.
