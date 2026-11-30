@@ -35,9 +35,9 @@ fingerprint also allows a passive observer within range to recognize a link. Thi
 investigates what happens to the CSI fingerprint of a link when the Access Point (AP)
 re-orients one of its antennas, and whether this can serve as a defense against CSI
 fingerprinting. We mount one antenna of a commodity AP on a servo motor and conduct
-real-world experiments on 408 indoor links in classrooms, labs, and offices, with a
+real-world experiments on 408 indoor links in a computer lab and a classroom, with a
 single-antenna receiver recording the CSI at five antenna orientations. Our measurements
-show that, after a re-orientation, the fingerprint of a link is as different from its
+show that, after a re-orientation, the fingerprint of a link is nearly as different from its
 enrolled fingerprint as the fingerprint of a different link. This has two security
 implications. First, a passive observer that has enrolled four orientations of every
 candidate link identifies a link at the fifth orientation within about two percentage points
@@ -88,7 +88,7 @@ each location gives one link.
 Our main measurements are as follows:
 \begin{itemize}
 \item \textbf{The fingerprint does not survive.} After the antenna is re-oriented, the
-fingerprint of a link is as far from its enrolled fingerprint as the fingerprint of a
+fingerprint of a link is nearly as far from its enrolled fingerprint as the fingerprint of a
 different link is.
 \item \textbf{Identification by an observer.} A passive single-antenna observer that has
 enrolled four orientations of every candidate link identifies a link at the fifth
@@ -121,6 +121,13 @@ such as \cite{sen2012} and \cite{wang2017} record the CSI at known spots and lat
 measurement against them. All of these systems assume that the antennas stay as they were at
 the time of enrollment.
 
+\textbf{Link signatures.} It is well known that the wireless channel decorrelates when an
+antenna moves by a fraction of a wavelength. The authors in \cite{patwari2007} and
+\cite{zhang2008} use this to detect that a transmitter has changed its location, and
+\cite{mathur2008} uses it to extract secret keys. A re-orientation also moves the radiating
+element, so our results are in line with these findings. Our work is different in that the
+devices stay in place and only the orientation of one antenna changes.
+
 \textbf{CSI and orientation.} The closest work to ours is \cite{chan2021}, which uses the
 same chipset and CSI tool that we use. The authors rotate a CSI detector by 45$^\circ$ at
 seven reference points in one lab and use the change in the CSI to detect tampering. They
@@ -136,14 +143,15 @@ cannot sense the people in a room, while an authorized receiver that knows the s
 undo the switching. The authors in \cite{wang2011} shape the radiation pattern of an antenna
 array to mislead localization based on signal strength. Reconfigurable and rotating antennas
 have also been used to randomize the channel for secret key generation
-\cite{pan2021,melcher2020}. We note that these designs assume that different antenna states
-give independent channels, and do not measure it.
+\cite{pan2021,melcher2020}. These designs rely on different antenna states giving different
+channels, and our measurements quantify this for the mechanical re-orientation of a stock
+antenna on a large number of links.
 
 \textbf{Other obfuscation methods.} The authors in \cite{cominelli2021} and \cite{jiang2024}
 modify the transmitted waveform to protect the location of a person or a device, and
 \cite{stephan2025} shows that a receiver with many antennas can remove this kind of
-obfuscation. IRShield \cite{staat2022} takes an alternate approach and randomizes a
-reflecting surface next to the router. Re-orienting the antennas of an AP has also been
+obfuscation. PhyCloak \cite{qiao2016} uses a relay that distorts the signal, and IRShield
+\cite{staat2022} randomizes a reflecting surface next to the router. Re-orienting the antennas of an AP has also been
 studied as a way to improve the throughput \cite{jian2017,taya2026,rotatable2026}, which does
 not consider the CSI as a fingerprint.
 
@@ -165,14 +173,22 @@ link at an orientation is an estimate of its CSI obtained from a short capture o
 consider an AP that changes the orientation of one of its antennas, and ask what happens at
 an orientation that was not enrolled. Two parties are of interest. The first is a
 \emph{passive observer} with one single-antenna receiver that
-wishes to recognize which link it is observing, for example to follow a device over time. We
+wishes to recognize which link it is observing. Unlike an address, which a device can change
+or another device can spoof, the fingerprint ties a frame to the physical location of its
+transmitter, so the observer can tell that two frames come from the same place even when
+their addresses differ. The device that is protected is thus the transmitter with the
+re-oriented antenna, which is the AP in our test bed. We
 assume a strong observer within these limits. It has enrolled several orientations of every
 candidate link, knows that the antenna is being re-oriented, and may train its matcher on
 other links recorded under rotation. The second is a \emph{verifier}, which has enrolled
 the fingerprint of a link and accepts a probe if its distance to the enrolled fingerprint is
 below a threshold. This is the basic operation behind CSI-based authentication and
 localization.
-We note that an observer with multiple antennas is outside the scope of this paper.
+We note that in our data every link shares the same AP and the links differ in the location
+of the receiver, so the candidates that the observer has to tell apart are receiver
+locations around one AP. We use them as a stand-in for different transmitter locations seen
+by one observer, since both give a different transmitter and receiver geometry. An observer
+with multiple antennas is outside the scope of this paper.
 
 \subsection{Test Bed and Data Collection}
 
@@ -203,9 +219,13 @@ router running OpenWrt \cite{openwrt}. One of its external antennas is connected
 servo motor that tilts the antenna in a vertical plane about its hinge, where 90$^\circ$ is
 the upright position. The receiver is a Raspberry Pi 4 with a single internal antenna. We
 installed the Nexmon CSI tool \cite{gringoli2019} on the receiver to record the CSI of the
-frames transmitted by the AP on channel 36 with a bandwidth of 40 MHz. The experiments were
-conducted in classrooms, computing labs, and office spaces. The AP was kept stationary and
-the receiver was moved to a new location for every link. The protocol is as follows:
+frames transmitted by the AP on channel 36 with a bandwidth of 40 MHz. The receiver
+reports the CSI of one spatial stream on its single receive chain, along with a Received
+Signal Strength Indicator (RSSI) for every packet in steps of 1 dB, which we use as the
+received power. We note that the transmit chain configuration of the AP was not logged. The
+experiments were conducted in a computer lab and a classroom, with a roughly even mix of
+line-of-sight and non-line-of-sight locations. The AP was kept stationary and the receiver
+was moved to a new location for every link. The protocol is as follows:
 \begin{itemize}
 \item For each link, the antenna was set to 30$^\circ$, 60$^\circ$, 90$^\circ$, 120$^\circ$,
 and 150$^\circ$ in turn, and each orientation was visited once.
@@ -229,9 +249,10 @@ The guard, DC, and edge subcarriers are removed. Since the receiver does not rep
 that it applies, each packet is scaled to unit power. A packet is dropped when it is an
 outlier against the median profile of its capture, which removes about 2\% of the HT40
 packets. The amplitude fingerprint is then the median amplitude of each subcarrier over the
-capture. For the matchers that use the phase, we also compute a complex fingerprint by
-removing the linear phase slope and the common phase of each packet and averaging the packets
-coherently. The distance between two amplitude fingerprints $a$ and $b$ is defined as
+capture. For the matchers that use the phase, we also compute a complex fingerprint. To be
+more specific, the linear phase slope of each packet is estimated from the average phase
+increment between adjacent subcarriers and removed along with the common phase, and the
+packets are then averaged coherently. The distance between two amplitude fingerprints $a$ and $b$ is defined as
 \begin{equation}
 d(a,b) = 1 - \frac{\left(\sum_{j=1}^{N} a_j b_j\right)^2}{\sum_{j=1}^{N} a_j^2 \sum_{j=1}^{N} b_j^2},
 \label{eq:dist}
@@ -247,8 +268,11 @@ The observer is evaluated with matchers based on the amplitude shape in (\ref{eq
 complex CSI, the power-delay profile, the received power, and a weighted combination of power
 and shape. To model an observer who knows about the re-orientation, we also train two learned
 matchers on links that are not among the candidates, namely a Linear Discriminant Analysis
-(LDA) embedding and a neural embedding with a supervised contrastive loss. Both are trained to
-map the different orientations of a link close to each other.
+(LDA) embedding with 40 dimensions and a neural embedding, which is a fully connected network
+with two hidden layers of 256 and 128 units and a 32-dimensional output trained with a
+supervised contrastive loss. Both take the amplitude fingerprint, the power-delay profile,
+and summary statistics such as the received power and the delay spread as input, and are
+trained to map the five orientations of a link close to each other.
 
 \section{Measurements and Security Implications}
 \label{sec:eval}
@@ -319,14 +343,14 @@ following observations:
 0.00005.
 \item When the antenna is re-oriented by 30$^\circ$, the median distance of the same link is
 about 0.23, which is more than three orders of magnitude higher.
-\item The median distance between two different links is about 0.24, and the two
-distributions lie almost on top of each other.
+\item The median distance between two different links is about 0.24, which is only slightly
+higher, and the two distributions lie almost on top of each other.
 \item The distance does not grow with the angular separation. The change is already complete
 at 30$^\circ$, the smallest step in our data.
 \end{itemize}
 
 It should be noted that two fingerprints at different orientations are still broadly alike,
-as any two indoor amplitude profiles are. The point is that they are no more alike than the
+as any two indoor amplitude profiles are. The point is that they are hardly more alike than the
 fingerprints of two different links.
 
 A natural question is whether the change comes from the re-orientation or simply from taking
@@ -394,19 +418,19 @@ enrolled, among 81 candidates, with 95\% intervals.}
 
 The links are divided into five folds, such that each gallery holds 81 candidate links. Four
 orientations of every candidate are enrolled and the fifth is used as the probe, with every
-orientation held out in turn. The learned matchers are trained on the links of the other
-folds. Table~\ref{tab:ident} summarizes the results and Fig.~\ref{fig:ident} shows them for
+orientation held out in turn. The learned matchers are trained on the roughly 330 links of the
+other folds. The Area Under the Curve (AUC) is computed for the decision of whether two
+fingerprints at different orientations belong to the same link or to two different links. Table~\ref{tab:ident} summarizes the results and Fig.~\ref{fig:ident} shows them for
 the HT40 frames. We make the following observations:
 \begin{itemize}
 \item Every matcher identifies the link at the new orientation about 2 to 3\% of the time,
 where a random guess is correct 1.2\% of the time.
 \item Using the phase or the delay domain does not help over the amplitude shape, and neither
-does training for rotation invariance on more than 300 other links.
+does training for rotation invariance on other links.
 \item When the orientation is unchanged, the same observer identifies a link among all 408
 links essentially every time. We note that this is a comparison within one capture.
 \item The only cue that is noticeably better than a guess when deciding whether two
-fingerprints belong to the same link is the received power, with an Area Under the Curve
-(AUC) of about 0.58.
+fingerprints belong to the same link is the received power, with an AUC of about 0.58.
 \end{itemize}
 
 \begin{table}[t]
@@ -496,7 +520,8 @@ orientation will recognize it. Second, it needs more than five antenna states, a
 unclear how many distinct fingerprints one antenna can provide and whether a fingerprint
 returns when the antenna returns to an earlier orientation, as each orientation was visited
 once. Third, the throughput of the link should be measured while the antenna moves during
-live traffic. Finally, an observer with multiple antennas was not tested.
+live traffic. Finally, an observer with multiple antennas was not tested, and a re-orientation does not
+hide fingerprints that come from the hardware of the transmitter itself \cite{brik2008}.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -504,7 +529,7 @@ live traffic. Finally, an observer with multiple antennas was not tested.
 This paper presented a measurement study of what happens to the CSI fingerprint of a Wi-Fi
 link when the antenna of the AP is re-oriented. We mounted one antenna of a commodity AP on a
 servo motor and recorded the CSI at a single-antenna receiver for five orientations on 408
-indoor links. We found that, after a re-orientation, the fingerprint of a link is as
+indoor links. We found that, after a re-orientation, the fingerprint of a link is nearly as
 different from its enrolled fingerprint as the fingerprint of a different link. As a result,
 a passive single-antenna observer identifies a link at an orientation that it has not
 enrolled within about two percentage points of a random guess, even with matchers that were

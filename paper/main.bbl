@@ -64,8 +64,8 @@ M.~Cominelli, F.~Kosterhon, F.~Gringoli, R.~{Lo Cigno}, and A.~Asadi, ``{IEEE}
   2021.
 
 \bibitem{jiang2024}
-J.~Jiang \emph{et~al.}, ``{WiCloak}: Protect location privacy of {WiFi}
-  devices,'' in \emph{Proc. ACM/IEEE IPSN}, 2024.
+J.~Jiang, J.~Wang, Y.~Liu, Y.~Chen, and Y.~Liu, ``{WiCloak}: Protect location
+  privacy of {WiFi} devices,'' in \emph{Proc. ACM/IEEE IPSN}, 2024.
 
 \bibitem{meng2023}
 X.~Meng, J.~Zhou, X.~Liu, X.~Tong, W.~Qu, and J.~Wang, ``{Secur-Fi}: A secure
@@ -75,6 +75,19 @@ X.~Meng, J.~Zhou, X.~Liu, X.~Tong, W.~Qu, and J.~Wang, ``{Secur-Fi}: A secure
 \bibitem{axe200}
 {TP-Link}, ``Archer {AXE200} {Omni}: {AXE11000} tri-band {Wi-Fi} {6E} router,''
   \url{https://www.tp-link.com/us/home-networking/wifi-router/archer-axe200-omni/}.
+
+\bibitem{patwari2007}
+N.~Patwari and S.~K. Kasera, ``Robust location distinction using temporal link
+  signatures,'' in \emph{Proc. ACM MobiCom}, 2007, pp. 111--122.
+
+\bibitem{zhang2008}
+J.~Zhang, M.~H. Firooz, N.~Patwari, and S.~K. Kasera, ``Advancing wireless link
+  signatures for location distinction,'' in \emph{Proc. ACM MobiCom}, 2008.
+
+\bibitem{mathur2008}
+S.~Mathur, W.~Trappe, N.~Mandayam, C.~Ye, and A.~Reznik, ``Radio-telepathy:
+  Extracting a secret key from an unauthenticated wireless channel,'' in
+  \emph{Proc. ACM MobiCom}, 2008.
 
 \bibitem{mukherjee2023}
 A.~Mukherjee, T.~Moody, M.~Strawn, and M.~Osti, ``Anti-spoofing for
@@ -93,14 +106,21 @@ Y.~Pan, Z.~Xu, M.~Li, and L.~Lazos, ``Man-in-the-middle attack resistant secret
   2021.
 
 \bibitem{melcher2020}
-J.~Melcher \emph{et~al.}, ``Demo: {iJam} with channel randomization,'' arXiv
-  preprint arXiv:2007.03201, 2020.
+J.~L. Melcher, Y.~Zheng, D.~Anthony, M.~Troglia, Y.~Pan, M.~Li, T.~Yang,
+  A.~Yang, and S.~Aggelopoulos, ``Demo: {iJam} with channel randomization,'' in
+  \emph{Proc. ACM Conference on Security and Privacy in Wireless and Mobile
+  Networks (WiSec)}, 2020.
 
 \bibitem{stephan2025}
 P.~Stephan, F.~Euchner, and S.~ten Brink, ``{CSI} obfuscation: Single-antenna
   transmitters can not hide from adversarial multi-antenna radio localization
   systems,'' in \emph{Proc. International Workshop on Smart Antennas (WSA)},
   2025.
+
+\bibitem{qiao2016}
+Y.~Qiao, O.~Zhang, W.~Zhou, K.~Srinivasan, and A.~Arora, ``{PhyCloak}:
+  Obfuscating sensing from communication signals,'' in \emph{Proc. USENIX
+  NSDI}, 2016, pp. 685--699.
 
 \bibitem{staat2022}
 P.~Staat \emph{et~al.}, ``{IRShield}: A countermeasure against adversarial
@@ -118,7 +138,9 @@ A.~Taya, Y.~Nishiyama, and K.~Sezaki, ``A mechanical {Wi-Fi} antenna device for
   IEEE CCNC}, 2026.
 
 \bibitem{rotatable2026}
-``Rotatable antenna-empowered wireless networks: A tutorial,'' arXiv preprint
+B.~Zheng, Q.~Wu, X.~Xiong, Y.~Tan, T.~Ma, Q.~Dai, W.~Zhu, C.~You, X.~Shao,
+  L.~Zhu, J.~Tang, R.~Schober, K.-K. Wong, and R.~Zhang, ``Rotatable
+  antenna-empowered wireless networks: A tutorial,'' arXiv preprint
   arXiv:2603.25559, 2026.
 
 \bibitem{openwrt}
@@ -132,5 +154,9 @@ F.~Gringoli, M.~Schulz, J.~Link, and M.~Hollick, ``Free your {CSI}: A channel
 
 \bibitem{erceg2004}
 V.~Erceg \emph{et~al.}, ``{TGn} channel models,'' IEEE 802.11-03/940r4, 2004.
+
+\bibitem{brik2008}
+V.~Brik, S.~Banerjee, M.~Gruteser, and S.~Oh, ``Wireless device identification
+  with radiometric signatures,'' in \emph{Proc. ACM MobiCom}, 2008.
 
 \end{thebibliography}
