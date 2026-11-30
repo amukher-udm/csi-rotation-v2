@@ -16,9 +16,18 @@ MIN_PK = 8
 HT40_STEP = 1.93  # dataset-level phase step between the two 20 MHz halves (audit); only used for PDPs
 
 
+# Minimum usable packets per (location, angle) file. HT40 frames are plentiful (median about 950),
+# so the bar is 100 (owner's decision, 2026-11-29). Beacons average about 21 per file, so they keep 8.
+MIN_PACKETS = {"HT40": 100, "20MHZ": 8, "DUP40": 8}
+
+
 def load(c):
     d = {k.split("__")[1]: E[k] for k in E.files if k.startswith(c + "__")}
     d["k"] = np.where(MASKS[c])[0].astype(float)
+    # files below the class threshold are reported as having no packets, so every
+    # `n >= MIN_PK` test downstream enforces the class-specific bar
+    d["n_raw"] = d["n"]
+    d["n"] = np.where(d["n"] >= MIN_PACKETS[c], d["n"], 0)
     return d
 
 

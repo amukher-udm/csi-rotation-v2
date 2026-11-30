@@ -1,252 +1,224 @@
-# Idea 1 feasibility report: few-shot rotational CSI prediction (RCSI-AS dataset)
+# Can Wi-Fi CSI fingerprints identify a link after antenna re-orientation?
 
-Scope: idea 1 only, with the data audit it depends on (experiments A, B, C and D2 of the brief).
-Ideas 2 and 3 (D1, D3, E, F) have not been run.
+A measurement study on 408 indoor links, using the dataset collected for Mukherjee et al.,
+"Anti-Spoofing for Single-Antenna Devices using Rotational Channel State Information," ICWMC 2023.
+That paper matched CSI at corresponding antenna angles to authenticate a location. This study asks
+a different question of the same captures: does a fingerprint enrolled at some antenna
+orientations still identify the link at an orientation that was not enrolled?
 
-## Verdict
+## 1. Result in brief
 
-**Idea 1 is not supported at the 30-degree angle spacing of this dataset, and the dataset cannot
-say whether it would work at finer spacing (inconclusive for the idea itself).**
+**It does not.** An observer who has enrolled four antenna orientations of every candidate link
+identifies a link at a fifth orientation 2 % of the time among 81 candidates, where guessing gives
+1.2 %. Amplitude, phase, delay-domain and combined matchers all land there, as do two learned
+embeddings trained for rotation invariance. Received power is the only cue that survives, weakly
+(verification AUC 0.59).
 
-The number that decides it: rotating the antenna by one 30-degree step changes the CSI shape
-almost as much as moving the client to a different location. For beacons, the median shape error
-between two angles 30 degrees apart is **R(30) = 0.151** (95 % CI 0.140 to 0.160), against
-**L = 0.165** (0.162 to 0.169) between different locations and a noise floor of **N = 0.0001**.
-R does not grow with separation; it is already saturated at the first step.
+The reason is visible in the distances: the same link at another orientation is as far from its
+enrolled fingerprint as a different link is. The effect does not grow with angular separation, is
+not explained by a polarisation model, and cannot be predicted from other orientations.
 
-Consistent with that, no few-shot predictor does better than ignoring the link entirely. On
-held-out locations, predicting 90 degrees from 60 and 120 degrees gives 0.120 with linear
-interpolation, 0.090 with a learned ridge model, and 0.090 with the **dataset-mean profile**,
-which uses no measurement of the link at all. All are about 1000 times the noise floor.
+What this is not: a deployable privacy defence, a statement about multi-antenna observers, or a
+statement about antenna steps finer than 30 degrees.
 
-This matches the brief's "inconclusive" condition (R(30) already equals L, so 30-degree steps are
-too coarse) together with its "not supported" evidence (D2 no better than baselines, C shows no
-structure beyond the null).
+## 2. Test bed
 
-## Metric and preprocessing
-
-The students' pipeline from sections 4 and 5 of the brief was not recreated. What was done instead:
-
-- **Parser.** The brief's reference parser with per-reason skip counts. Cross-checked on 5 random
-  files against `csiread`; values are identical after the same fftshift.
-- **Frame class.** By frame-control byte, confirmed by spectrum (upper/lower half power, and nulls
-  at indices 32 and 96 judged against neighbouring tones so a deep fade is not mistaken for a null).
-- **Masks.** The brief's per-class masks, verified against the median amplitude per index over the
-  whole dataset. They match exactly for all three classes.
-- **Scale.** Every packet is scaled to unit mean power over its mask. Nexmon does not report AGC
-  gain (nexmon_csi issues #93, #125), so only shape is used; RSSI is used only in experiment C.
-- **Outliers.** Nexmon captures contain spikes and sudden level changes (issue #233). Packets are
-  compared with the per-file median profile and rejected if their residual is beyond a robust
-  threshold (median + 6 MAD, with a floor of 0.01). This removed 3.2 % of beacons and 2.0 % of
-  HT40 packets. No per-tone repair is applied; the per-file estimate is a per-tone median.
-- **Phase.** Per packet, the linear phase slope (from adjacent-tone phase increments) and the
-  common phase are removed; packets are then aligned to the file mean and averaged coherently.
-- **One estimate per (location, angle, class)**: per-tone median amplitude and coherent complex
-  mean, plus split-half estimates for the noise floor.
-- **Metric.** Shape NMSE = 1 - cos^2 between two profiles. It is scale-invariant and, for small
-  values, equal to the paper's curve distortion. The complex version takes the best complex scalar
-  and linear phase first.
-
-Other Nexmon quirks checked: narrower frames inside a wider capture appear as empty blocks
-(issue #322; confirmed, see A); guard and null bins hold arbitrary values (issues #158, #272;
-confirmed and masked); CSI does not reproduce across sessions (issue #158; here all angles of a
-location were captured within about 30 s, see A).
-
-## A. Data audit
-
-| Item | Result |
+| | |
 |---|---|
-| Files | 2,672, all named `test<location>_<angle>.pcap`, no duplicates, no ambiguous labels |
-| Locations | 500; 414 with 30/60/90/120/150, 86 with 0 and 180 as well (ids 1 to 86) |
-| Container, MAC, chanspec, chip, core/stream, header variant | identical in every packet: classic pcap, `90:f6:52:be:4a:a8`, `0xd826`, `0x0065`, core 0 / stream 0, new header, 128 tones |
-| CSI packets | 2,629,510 parsed; 10,990 records skipped (all the 4-bytes-too-long kind, about 4 per file); nothing else skipped |
-| Usable locations (all five angles, at least 8 packets each) | 493 for beacons, 491 for HT40, before the exclusion below |
+| Access point | TP-Link N750 (OpenWrt), one external antenna tilted in a vertical plane by a hobby servo; 90 degrees is upright |
+| Observer | Raspberry Pi 4 (bcm43455c0, one antenna), Nexmon CSI, channel 36, 40 MHz capture at 5 GHz |
+| Links | One receiver position each; the AP is fixed. A "link" is a transmitter-receiver geometry |
+| Orientations | 30, 60, 90, 120, 150 degrees everywhere; 0 and 180 as well at 82 locations |
+| Captures | One per (location, orientation), about 2 s and 1000 packets, orientations 6 s apart, no repeats |
+| Environment | Classrooms, labs, offices. Pooled rms delay spread 26 to 29 ns, close to 802.11n model C; models B and D are not represented as distinct groups |
 
-Deviations from section 2.1 of the brief (which was measured on one file):
+**Location accounting.**
 
-1. **Files hold 1000 records over about 2 s**, not 500 over 26 s. Only locations 1 to 9 have
-   500-record files, and a few 0/150/180 files in the first 86 locations run 20 to 100 s.
-2. **The frame mix is very different.** 94 % of packets are HT40 QoS data (median 952 usable per
-   file). Beacons and probe responses are 5.4 % (median 21 per file). BlockAck (DUP40) is 0.5 % and
-   absent from most files; only one location has it at all five angles, so DUP40 is unusable.
-3. **Junk bins are not constant across packets** (bins 0 to 3 vary a lot), but they are junk and
-   are masked as the brief says.
-4. Everything else held: masks, gain states (17 % of files for beacons and 28 % for HT40 show two AGC levels), phase
-   slopes (median -0.71 rad per tone for beacons), within-file coherence (median 0.9997), no drift
-   within a file (first versus second half: 0.00009), and the format mismatch (beacon versus HT40
-   on shared tones 0.014; beacon versus BlockAck 0.0001).
+| | Count |
+|---|---|
+| Recorded | 500 |
+| Removed: sessions where the antenna was not rotating (ids 62-65, 384-450, 468-472) | 76 |
+| Remaining | 424 |
+| Usable, 40 MHz data frames, at least 100 packets in every orientation file | **408** |
+| Usable, 20 MHz beacons, at least 8 packets in every orientation file | 417 |
 
-Additional findings:
+The 76 removed locations were found from the data (CSI and received power identical across the
+five orientation files, in contiguous recording sessions) and the dataset owner confirmed the
+servo was most likely not turning in those sessions. Section 7 gives the evidence. They are
+excluded from every result below.
 
-- **Timing.** The angles of one location were captured about 6 s apart, in increasing angle order
-  for 484 of 500 locations; a whole location takes about 30 s. Locations follow each other about
-  70 s apart, over three days (10, 11 and 16 October 2022). There are no repeat captures of the
-  same (location, angle).
-- **76 locations show no rotation effect at all** (ids 62 to 65, 384 to 450, 468 to 472; listed in
-  `A_no_rotation_locations.csv`). In these, the five angle files are indistinguishable: median
-  shape error 0.0003, RSSI change 0.04 dB, against 0.15 and 3 dB elsewhere. The clean block
-  structure points to the servo or antenna not moving during those sessions. Labels were not
-  changed; these locations are **excluded from every rotation analysis** and used instead as a
-  repeat-capture control. They show that a static link reproduces to 0.0003 over 6 to 25 s, so
-  time drift does not explain the rotation effect. If they were left in, 15 % of the data would
-  look perfectly predictable for the wrong reason.
-- **HT40 phase.** The upper 20 MHz carries a constant phase step of about 1.9 rad relative to the
-  lower half (consistent with the 40 MHz tone rotation plus a fixed offset). It does not affect
-  amplitude or aligned complex comparisons; it is removed before computing power-delay profiles.
-- **The paper's two artifacts.** "CSI for only half the bandwidth" is fully explained by 20 MHz
-  frames inside the 40 MHz capture. "Edges attenuate" matches the class-dependent edge tones.
-- **Chain check.** Rotation sensitivity is not weaker for HT40 than for beacons (R(30)/L is 0.92
-  for HT40 and 0.91 for beacons), so there is no sign that extra transmit chains dilute the
-  rotation effect for data frames. The beacon/HT40 shape mismatch is real but small (0.014).
+**Frames.** 94 % of packets are 40 MHz HT data frames (113 usable tones, median 914 usable packets
+per file at a location's weakest orientation). Beacons are 20 MHz (56 tones, about 21 per file).
+The two are analysed separately and never mixed. Headline numbers use the 40 MHz frames; beacons
+are the second check.
 
-After the exclusion, 417 locations (beacons) and 415 (HT40) have all five angles, above the
-brief's threshold of 300. Figure: `figures/A_median_amp_per_class.png`.
+**Processing.** Guard, DC and edge bins masked. Each packet scaled to unit power (Nexmon does not
+report AGC gain). Packets that are robust outliers against their file's median profile are dropped
+(2.0 % of 40 MHz packets, 3.2 % of beacons). The file estimate is the per-tone median amplitude
+and, for complex CSI, a coherent mean after removing each packet's linear phase slope and common
+phase. Single-tone spikes occur in 16 % of raw 40 MHz packets and in 0.6 % of file estimates;
+repairing the remainder changes no headline number.
 
-## B. Noise floor and angular structure
+**Distance.** d = 1 - cos^2 between two unit-power amplitude profiles; 0 means identical shape.
+For complex CSI the best complex scalar and linear phase are applied first.
 
-Median shape NMSE of per-file estimates, with 95 % bootstrap CIs over locations.
-N = same file, split halves. R(d) = same location, angles d apart. L = different locations, same
-angle.
+## 3. Identification at an orientation that was not enrolled
 
-| Class, feature | N | R(30) | R(60) | R(90) | R(120) | L |
-|---|---|---|---|---|---|---|
-| Beacon 20 MHz, amplitude (417 loc) | 0.0001 | 0.151 (0.140-0.160) | 0.163 | 0.160 | 0.156 | 0.165 (0.162-0.169) |
-| Beacon 20 MHz, power-delay profile | 0.00003 | 0.116 | 0.125 | 0.118 | 0.116 | 0.125 |
-| Beacon 20 MHz, complex | 0.0003 | 0.269 | 0.303 | 0.287 | 0.264 | 0.302 |
-| HT40, amplitude (415 loc) | 0.00005 | 0.223 (0.214-0.234) | 0.235 | 0.232 | 0.228 | 0.243 (0.240-0.246) |
-| HT40, power-delay profile | <0.00001 | 0.235 | 0.233 | 0.248 | 0.238 | 0.243 |
-| HT40, complex | 0.00001 | 0.449 | 0.462 | 0.458 | 0.454 | 0.478 |
+Protocol: 81 candidate links per gallery. Four orientations of each are enrolled; the probe is the
+fifth. Each orientation is held out in turn, folds are disjoint by location, and intervals are
+bootstrapped over links. Learned attackers are trained on the other 327 links.
 
-Sample counts: 1,830 pairs for R(30) down to 579 for R(120) (beacons); about 62,000 pairs for L.
+| Observer's matcher | Top-1, 40 MHz (95 % CI) | Verification AUC | Top-1, beacons |
+|---|---|---|---|
+| Chance | 1.2 % | 0.50 | 1.2 % |
+| Shuffled-link reference | 1.3 % | | 1.2 % |
+| Amplitude shape | 1.9 % (1.2-2.7) | 0.52 | 1.9 % |
+| Complex CSI, phase-sanitised | 2.2 % (1.4-3.0) | 0.52 | 2.3 % |
+| Power-delay profile | 2.0 % (1.3-2.8) | 0.51 | 1.9 % |
+| Received power only | 1.7 % (1.1-2.4) | 0.59 | 2.6 % |
+| Power + shape, weight tuned on training links | 2.2 % (1.4-3.0) | 0.58 | 3.4 % |
+| Rotation-robust statistics (power, delay spread, flatness, notch depth) | 2.3 % | 0.56 | 3.2 % |
+| LDA embedding trained for rotation invariance | 3.1 % | 0.56 | 2.6 % |
+| Neural embedding, supervised contrastive loss | 2.3 % | 0.54 | 2.5 % |
+| Reference: same orientation, two halves of one 2 s capture | 100 % | 1.00 | 99.9 % |
 
-- **R(d) is not between N and L; it sits at L.** R(30) is 91 to 94 % of L for every feature, and
-  more than 1000 times N.
-- **R does not grow with d.** 30, 60, 90 and 120 degrees are indistinguishable.
-- **The 0/180 pair** (same antenna axis, different position; 81 locations): R = 0.117
-  (0.100-0.155) for beacon amplitude, against 0.115 for the 0/90 pair in the same locations. The
-  same-axis pair is not more alike than a perpendicular pair, so position change, not
-  polarization, is enough to decorrelate the channel.
-- **Single packets** give the same picture (beacons: N 0.0004, R(30) 0.158, L 0.170).
-- **Neighbouring location ids** are as different as distant ones (0.168 versus 0.165), so L is not
-  inflated or deflated by the capture order.
-- **Time-gap control.** Pairs captured with unusually long gaps (20 to 45 s) show the same R as
-  pairs captured 6 s apart, and the repeat-capture control above is 0.0003.
-- **Effective independent angles** (recorded for idea 2, not analysed further): at a threshold
-  giving 9 % single-angle collisions between location pairs, five angles behave like 4.3 to 4.4
-  independent ones for both classes.
+Counts behind the first rows: 780, 880 and 820 correct of 40,800 probes for shape, complex and
+delay profile.
 
-Figure: `figures/B_structure.png`. Table: `B_table.csv`.
+- **More enrolled orientations do not help.** Top-1 for amplitude shape is 1.5 %, 1.8 %, 1.8 %,
+  1.9 % with one to four orientations enrolled.
+- **The advantage over chance stays small at every gallery size.** With 10 candidates the complex
+  matcher is right 13.8 % of the time (1.4 times chance); with all 408 it is right 0.6 % of the
+  time (2.4 times chance). Figure `P3_scaling.png`.
+- **Seven orientations give the same answer.** At the 64 locations with 0 to 180 degrees, enrolling
+  six and probing the seventh gives 3.3 % (1.3-5.8) against 1.6 % for chance.
+- **No held-out orientation is recognisably easier.** Per orientation, top-1 ranges from 1.2 % to 3.2 % across the three unlearned matchers, with no consistent ordering.
+- **The same-orientation reference is a within-capture comparison.** It shows the fingerprint is
+  stable over seconds, not that it would be re-identified on a later visit.
 
-## C. Low-dimensional rotation model
+Because four of five orientations are enrolled, this is a conditional result: it describes the
+case where the probe orientation is new to the observer.
 
-Test of `|h|^2 = A + B cos(2 theta) + C sin(2 theta)` per tone. The null uses matrices whose rows
-come from different locations.
+## 4. Why the fingerprint does not transfer
 
-| Statistic (5 angles) | Beacons, same location | Beacons, null | HT40, same location | HT40, null |
-|---|---|---|---|---|
-| Energy outside the top 3 singular values | 1.34 % (1.24-1.44) | 1.46 % (1.41-1.51) | 3.25 % | 3.66 % |
-| Share of across-angle variance the model leaves unexplained (RSSI-scaled power) | 0.46 (0.44-0.49) | 0.48 (0.46-0.50) | 0.47 | 0.48 |
+**Distances.** Median shape distance, 40 MHz frames, 95 % CIs bootstrapped over locations.
 
-For rows with no angular structure, a 3-parameter fit to 5 angles leaves 0.50 unexplained by
-construction. The real data leaves 0.46 to 0.47. With 7 angles (81 and 65 locations) the figures
-are 0.64 real against 0.66 null, with 0.67 expected for no structure. Measurement noise accounts
-for under 0.1 % of the across-angle variance, so this is not a noise limit.
+| Comparison | Median distance |
+|---|---|
+| Two halves of one capture | 0.00005 |
+| Same link, orientations 30 degrees apart | 0.224 (0.215-0.236) |
+| Same link, 60 / 90 / 120 degrees apart | 0.235 / 0.232 / 0.227 |
+| Different link, same orientation | 0.242 (0.239-0.245) |
 
-**There is no low-rank or polarization structure beyond the null.** RSSI does vary strongly with
-angle (median range 7 dB across the five angles of a location), but not in a cos(2 theta) pattern
-either (0.43 unexplained against 0.50 expected).
+A distance of 0.224 is a squared cosine of 0.776, so profiles at two orientations are still
+broadly alike, as any two indoor amplitude profiles are. The point is that they are no more alike
+than profiles from two different links. The quartiles of the two distributions coincide: 0.151 /
+0.235 / 0.338 for the same link at another orientation, 0.154 / 0.235 / 0.338 for a different
+link. Figure `P2_distance_distributions.png`. Beacons show the same pattern (0.151 against 0.165).
 
-Figure: `figures/C_model.png`. Table: `C_table.csv`.
+- **No dependence on separation.** 30 degrees already gives the full effect.
+- **Position, not only polarisation.** At locations with 0 and 180 degrees (same antenna axis,
+  displaced), that pair is as different (0.195) as the perpendicular 0 / 90 pair (0.218).
+- **No dependence on elapsed time.** Pairs captured 6 s apart and 30 s apart differ equally.
 
-## D2. Few-shot prediction within a link
+**A polarisation model does not fit.** Fitting per-tone power as A + B cos(2 theta) + C sin(2
+theta) leaves 47 % of the across-orientation variance unexplained, against 48 % for rows taken
+from unrelated locations and 50 % expected for unstructured data. This rules out that one model at
+this spacing; it does not rule out structure at finer steps or in a scalar such as power.
 
-Predict the amplitude profile at a held-out angle from K measured angles of the same location.
-Five-fold split by location; every learned quantity is fitted on training locations only. Median
-shape NMSE on held-out locations, averaged over the tasks of each kind (K = 2 to 4, 417 / 415
-locations).
+**Prediction fails.** Predicting the profile at 90 degrees from 60 and 120 degrees of the same
+link, on held-out locations: dataset-average profile 0.134, Gaussian process over angle 0.135,
+ridge regression 0.138, linear interpolation 0.177, copying a neighbour 0.231, a different link
+0.229. Nothing using the link's own measurements beats the dataset average.
 
-| Method | Beacons, interpolation | Beacons, extrapolation | HT40, interpolation | HT40, extrapolation |
-|---|---|---|---|---|
-| Noise floor N | 0.0001 | 0.0001 | 0.00004 | 0.00004 |
-| **Dataset-mean profile (no link information)** | **0.092** | **0.091** | **0.134** | **0.134** |
-| Copy nearest measured angle | 0.158 | 0.158 | 0.233 | 0.231 |
-| Mean of measured angles | 0.112 | 0.116 | 0.161 | 0.171 |
-| Linear interpolation in angle | 0.119 | 0.338 | 0.170 | 0.427 |
-| Polarization-model fit (K >= 3) | 0.171 | 0.355 | 0.257 | 0.450 |
-| Gaussian process over angle | 0.093 | 0.092 | 0.135 | 0.135 |
-| Ridge on the K profiles | 0.092 | 0.093 | 0.136 | 0.137 |
-| Ridge, angle labels shuffled | 0.092 | 0.092 | 0.134 | 0.138 |
-| Small MLP | 0.109 | 0.108 | 0.165 | 0.166 |
-| Other location, same angle (L) | 0.170 | 0.170 | 0.238 | 0.238 |
+**Received power.** It varies by a median 6.2 dB across the five orientations of a link (2.6 dB
+between a random pair), without a cos(2 theta) pattern. It is the only link property that partly
+survives rotation (intraclass correlation about 0.4), which is why power is the observer's best
+cue.
 
-The headline task, 90 degrees from 60 and 120 degrees (beacons): dataset mean 0.090 (0.081-0.098),
-ridge 0.090 (0.082-0.101), Gaussian process 0.089 (0.080-0.099), linear interpolation 0.120
-(0.106-0.137), copy 0.159 (0.140-0.176), L 0.158.
+**Mechanism.** A hinge-mounted antenna's radiating element moves as it tilts. If that movement is
+a sizeable fraction of the 5.8 cm wavelength per step, each orientation samples a different point
+of the indoor multipath field. This is a plausible explanation consistent with the 0 / 180
+result, alongside changes in polarisation and radiation pattern. The antenna geometry was not
+measured, so it is not demonstrated.
 
-- **Nothing beats the dataset-mean profile.** The learned models and the Gaussian process only
-  match it, and they do so by learning to ignore the link's own measurements: the selected kernels
-  put little weight on the context, and shuffling the angle labels changes nothing.
-- The physically motivated methods (interpolation, polarization fit) are worse than the dataset
-  mean, and far worse when extrapolating.
-- Copying a measured angle is as bad as using another location.
-- The complex-domain versions agree (beacons, 90 from 60 and 120: dataset mean 0.176, ridge 0.205,
-  linear interpolation 0.256, copy 0.288, L 0.287).
-- The 7-angle locations (K up to 6) show the same ordering.
+## 5. Cost to the link
 
-The pipeline can detect predictability when it exists: in the 76 excluded no-rotation locations,
-copying another angle gives 0.0003.
+Measured as received power only. Choosing an orientation uniformly at random costs 0.4 dB on
+average against upright. 20 % of choices are more than 3 dB below upright and 6 % more than 6 dB.
+Choosing at random between a link's two best orientations is 1.9 dB better than upright but leaves
+two states. Throughput, packet delivery and the effect on a separate intended receiver were not
+measured.
 
-Figure: `figures/D2_fewshot.png`. Tables: `D2_amplitude_medians.csv`, `D2_complex_medians.csv`,
-`D2_table.csv` (all with CIs and per-task rows).
+## 6. Related work
 
-## What this means for the 2023 result
+Read status: **[read]** body text read (some partly through an automated summary);
+**[abstract]** abstract or search summary only.
 
-The brief's hypothesis was that the 2023 neural-network attempt failed because the task was
-ill-posed (one amplitude snapshot carries no angular information). This screen supports a
-stronger statement for this dataset: even with several angles of the same link, complex CSI, and
-models trained on about 330 other locations, the CSI at a new angle 30 degrees away is
-statistically a fresh draw. D1 itself (one angle to another) was not run, but copy-nearest in D2
-is its simplest baseline and sits at L.
+| Work | What it does | Relation |
+|---|---|---|
+| Chan et al., "Physical Tampering Detection Using Single COTS Wi-Fi Endpoint," Sensors 2021 **[read]** | Same chipset and tool (bcm43455c0, Nexmon, channel 36, 40 MHz). Rotates the detector by 45 degrees at 7 reference points and detects the change; notes that waveforms "are not transferrable" across orientation | The closest precedent for the basic observation. It detects that orientation changed; it does not test identification among many links, adaptive matchers, or compare against cross-link distance |
+| ICWMC 2023 (this dataset) **[read]** | Matches corresponding antenna angles to authenticate a location | Same captures, opposite protocol; no cross-orientation or privacy analysis |
+| Cominelli et al., Computer Networks 2021 **[read]** | Transmitter randomises the waveform to hide a person's position from a hidden receiver | Signal-domain; different threat (device-free localisation of a person) |
+| WiCloak, IPSN 2024 **[read]** | Injects a fake channel at a two-antenna transmitter against time-of-flight localisation of a device; explicitly leaves angle-of-arrival attackers out | Signal-domain; software radio transmitter |
+| Stephan et al., IEEE WSA 2025 (arXiv 2508.02553) **[read]** | A 32-antenna receiver removes waveform obfuscation because it is common to all receive antennas; triangulation was barely affected to begin with | Shows why array observers are the hard case. A physical antenna change is not a common filter, but this study cannot test an array |
+| IRShield, IEEE S&P 2022 **[read]** | A reflecting surface randomised 20 times a second hides human motion | Physical-channel precedent; different goal; no measurement of state-to-state channel difference |
+| Pan et al., arXiv 2106.02731; iJam demo, arXiv 2007.03201 **[read]** | Reconfigurable or rotating antenna randomises the channel for key generation | Same mechanism for a different goal. They assume antenna states give independent channels and do not measure it |
+| Taya et al., CCNC 2026 **[read]** | Servo-driven Wi-Fi antenna tuned by Bayesian optimisation on one line-of-sight link | Optimises capacity, a scalar; not comparable with per-tone profile prediction |
+| Rotatable-antenna tutorial, arXiv 2603.25559 **[read, partly via summary]** | Models rotation as directional gain plus polarisation with position fixed; single-link prototypes | No multi-link indoor measurement |
+| Secur-Fi, INFOCOM 2023 **[abstract]** | Reported to switch transmit antennas against activity sensing | Possibly the closest antenna-domain defence; not yet read (paywalled) |
+| Wang and Yang, INFOCOM 2011; Twirl, MobiSys 2017 poster **[abstract]** | Antenna pattern synthesis against RSS localisation; throughput gain from AP orientation | Not yet read (paywalled) |
 
-## Limits
+**What is new here.** Not the observation that CSI changes with orientation, which Chan et al.
+and the ICWMC paper both rely on. New are: the identification protocol with the probe orientation
+held out; the scale (408 links against 7 reference points); the comparison showing
+cross-orientation distance equals cross-link distance; the failure of adaptive, rotation-trained
+matchers; the residual power leak and its size; and the evidence that neither a polarisation model
+nor a learned predictor recovers one orientation from others. The last three also supply a
+measurement that the antenna-randomisation literature assumes without testing.
 
-- Angles are 30 degrees apart. At 5.2 GHz (5.8 cm wavelength) the antenna's phase centre plausibly
-  moves most of a wavelength per step, which is enough to decorrelate an indoor multipath channel.
-  The failure here says nothing about steps of a few degrees.
-- Bandwidth is 20 or 40 MHz; paths are not resolvable, so a per-path rotation model cannot be tested.
-- Angles were captured about 6 s apart and never repeated. The no-rotation block gives a
-  repeat-capture control by accident, but only for those sessions.
-- The reason 76 locations show no rotation is not known from the data.
-- 802.11n-era hardware, one receive antenna, one AP.
+## 7. The 76 removed locations
 
-## What a follow-on experiment would need
+- **Distinct captures.** Across 760 file pairs: no identical files, no shared packets, no
+  overlapping timestamps, and the 802.11 sequence counter advances between files by the same
+  amount as elsewhere (median 2016 against 2011).
+- **Contiguous sessions.** Ids 384 to 450 are 67 consecutive positions recorded between 09:35 and
+  10:41 on 16 October 2022; ids 468 to 472 follow 25 minutes later; ids 62 to 65 are on 11 October.
+- **An edge where rotation stops.** At location 468 the first step changes the CSI by 0.14 and the
+  power by 0.8 dB; the next three steps change nothing.
+- **Clean separation.** Per-location median cross-orientation distance is at most 0.008 in this set
+  and at least 0.048 everywhere else.
+- **Otherwise ordinary links** in power, packet counts and spectral shape.
+- **If they were left in**, identification would read 17 %: these links are identified 99.7 % of
+  the time and all others 2 %. They also show that a link whose antenna does not move is
+  re-identified from captures 6 to 25 s apart, with distances of 0.0002 to 0.0004.
 
-To settle idea 1, the open question is the **angular coherence width**: how small a step keeps
-R well below L.
+## 8. Limits
 
-- **Angle step:** a sweep at 1 to 2 degree steps over at least 30 degrees, at a handful of
-  locations, to find where R(d) leaves the noise floor and where it reaches L. Few-shot prediction
-  is only worth testing at steps well inside that width.
-- **Geometry:** rotate about the antenna's phase centre (or log the displacement), so polarization
-  change and position change can be separated. In this dataset they cannot.
-- **Repeat captures:** revisit each angle at least twice per location, so drift is measured
-  directly, and log the servo position to catch sessions where the antenna did not move.
-- **Bandwidth and receiver:** 80 or 160 MHz with a receiver that reports gain (or a calibrated
-  reference chain), so paths can be resolved and absolute power is usable.
-- **Frame type:** fix one frame type; 1000 HT40 packets per file was far more than needed, while
-  beacons were scarce.
+1. **Five orientations at 30 degree spacing.** The angular width over which a fingerprint survives
+   is unresolved. An observer who has already enrolled an orientation recognises it.
+2. **One single-antenna observer.** Angle-of-arrival and array observers are untested, and a hinge
+   tilt barely changes the arrival angle.
+3. **One AP, candidates are receiver positions.** Device (radiometric) fingerprints are not
+   addressed, and MAC-address unlinkability is not shown.
+4. **One environment type**, close to 802.11n model C. Near-flat channels may behave differently.
+5. **No repeat visits.** Stability is shown over seconds, not hours or days.
+6. **Cost measured as received power only.**
+7. **Amplitude scale is uncalibrated** (no AGC readout; RSSI is integer dB).
+8. **The dataset is the ICWMC 2023 dataset**, reused for a different question.
 
-## Reproducing
+## 9. Files
 
-```
-python src/a0_build_cache.py   # parse all pcaps into cache/csi.h5 (about 20 s)
-python src/a1_estimates.py     # classify, sanitize, per-file estimates
-python src/a2_audit.py         # A: manifest.csv, A_audit.json
-python src/b_structure.py      # B: also writes A_no_rotation_locations.csv
-python src/c_model.py          # C
-python src/d2_fewshot.py       # D2 (about 15 minutes)
-```
+| Result | Script | Output |
+|---|---|---|
+| Parsing and per-file estimates | `a0_build_cache.py`, `a1_estimates.py` | `cache/` (not in the repo) |
+| Dataset audit and manifest | `a2_audit.py` | `A_audit.json`, `manifest.csv` |
+| Distances, sections 4 and 7 | `b_structure.py`, `p1_exclusion_audit.py` | `B_table.csv`, `P1_exclusion_audit.json`, `A_no_rotation_locations.csv` |
+| Polarisation model | `c_model.py` | `C_table.csv` |
+| Prediction | `d2_fewshot.py` | `D2_table.csv` |
+| Identification, section 3 | `p2_identification.py`, `s2_privacy.py`, `p3_scaling.py` | `P2_identification.json`, `S2_privacy.json`, `P3_scaling.json` |
+| Delay spread, spikes, packet counts, sample plots | `q_*.py` | `Q_*.json`, `figures/Q_*.png` |
 
-Raw pcaps are read from `../nexmon-test-data` (override with `CSI_DATA_DIR`) and never written.
-Seeds are fixed in `src/common.py`. `results/manifest.csv` lists every file with its packet
-counts per class, skipped records, and filter counts.
+Thresholds live in `src/b_structure.py` (`MIN_PACKETS`, `static_locations`). Earlier write-ups
+(the prediction feasibility report, the privacy analysis, the external review brief and the
+response to the reviews) are in `results/archive/`.
