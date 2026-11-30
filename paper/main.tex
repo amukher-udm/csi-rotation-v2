@@ -1,0 +1,857 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{figures/}}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{dbltopnumber}{3}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
+\begin{document}
+
+\title{One Antenna Tilt, Two Security Consequences:\\ Wi-Fi CSI Fingerprints Do Not Survive Re-Orientation}
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{\textit{Submitted for double-blind review}}}
+
+\maketitle
+
+\begin{abstract}
+The Channel State Information (CSI) of a Wi-Fi link is widely used as a fingerprint of the
+link, with applications in physical layer authentication, indoor localization, and tamper
+detection. Existing systems assume that the fingerprint of a static link stays the same, and
+treat the antennas of the Access Point (AP) as fixed. However, the external antennas of an AP
+can be tilted by hand, and recent APs can re-orient their antennas with internal motors. This
+paper investigates what happens to the CSI fingerprint of a link when the antenna of the AP is
+re-oriented. We mount one antenna of a commodity AP on a servo motor, record the CSI at a
+single-antenna receiver for five antenna orientations, and conduct real-world experiments on
+408 indoor links in classrooms, labs, and offices. Our evaluation shows that, after a
+re-orientation, the fingerprint of a link is as different from its enrolled fingerprint as the
+fingerprint of a different link. This one observation has two security consequences. First, a
+verifier that is almost error free while the antenna is untouched reaches an equal error rate
+of close to 50\% at a new orientation. Second, a passive observer that has enrolled four
+orientations of every candidate link identifies a link at the fifth orientation within about
+two percentage points of a random guess, even when it uses matchers that were trained to be
+robust to rotation. We believe our findings can serve as a guideline for future systems that
+rely on CSI fingerprints, and as evidence for defenses that change the state of the transmit
+antenna.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Channel State Information, Wi-Fi, fingerprinting, physical layer authentication, location
+privacy, antenna orientation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Wi-Fi devices measure the Channel State Information (CSI) of every received packet in order
+to equalize the signal. The CSI is a set of complex numbers, one for each Orthogonal Frequency
+Division Multiplexing (OFDM) subcarrier, that describes how the multipath components of the
+signal add up at the receiver. Since the multipath components depend on where the transmitter
+and the receiver are placed, the CSI is often treated as a fingerprint of a link. This idea
+has been used to authenticate a transmitter at the physical layer \cite{xiao2008,liu2014,
+jiang2013}, to localize a device indoors \cite{sen2012,wang2017}, and to detect that a device
+has been tampered with \cite{chan2021}. The same fingerprint is also a privacy concern,
+because any receiver within range can measure it without the cooperation of the transmitter
+\cite{ma2019}.
+
+All of these systems compare a newly measured CSI with a fingerprint that was enrolled
+earlier, and they work because the CSI of a static link changes very little over time.
+However, the fingerprint depends not only on the locations of the two devices but also on the
+physical state of their antennas. The external antennas of a typical Access Point (AP) are
+mounted on hinges and can be tilted by hand, and some recent APs are equipped with antennas
+that are re-oriented automatically by internal motors to improve the signal to the connected
+devices \cite{axe200}. Existing work has noted that the CSI changes when a device or its
+antenna is rotated \cite{chan2021}, but, to the best of our knowledge, it is
+unclear how large this change is when compared to the difference between two links, and
+whether a fingerprint that was enrolled at some orientations is still useful at an orientation
+that was not enrolled.
+
+In this paper, we look into this problem with a measurement study. The core question
+motivating this work is whether the CSI fingerprint of a link survives a re-orientation of the
+transmit antenna. The main idea is as follows. We mount one external antenna of a commodity AP
+on a servo motor and tilt it to five orientations that are 30$^\circ$ apart. A single-antenna
+receiver, which plays the role of the verifier or of a passive observer, records the CSI of
+the frames sent by the AP at each orientation. We repeat this for 408 receiver locations in
+classrooms, labs, and offices, where each location gives one link. We then compare the
+fingerprints of the same link at different orientations with the fingerprints of different
+links.
+
+Our main result is one measured fact. After the antenna is re-oriented, the fingerprint of a
+link is as far from its enrolled fingerprint as the fingerprint of a different link is. This
+is already the case at the smallest step that we measured, and it has two security
+consequences:
+\begin{itemize}
+\item \textbf{Fragility of fingerprint systems.} A verifier that accepts a link when its
+CSI is close to the enrolled fingerprint is almost error free while the antenna is untouched.
+At a new orientation, the equal error rate of the same verifier is close to 50\%, and
+enrolling more orientations does not help.
+\item \textbf{Unlinkability.} A passive single-antenna observer that has enrolled four
+orientations of every candidate link identifies a link at the fifth orientation about 2 to 3\%
+of the time among 81 candidates, where a random guess is correct 1.2\% of the time. This
+holds for amplitude, phase, and delay-domain matchers, and for two learned matchers that were
+trained on other links to be robust to rotation.
+\end{itemize}
+
+We also look into why the fingerprint does not transfer. We find that a polarization model
+does not explain the change, and that no method that uses the measurements of a link at
+other orientations predicts its fingerprint at a new orientation better than the average
+profile of the dataset. In addition, we report what a re-orientation costs the link in terms
+of received power, and characterize the environment through its delay spread.
+
+We note that this paper does not propose a defense system. Changing the transmit antenna to
+protect against CSI-based inference has been proposed before, most notably by Secur-Fi
+\cite{meng2023}, which switches among several antennas to stop an eavesdropper from sensing
+people. Our work is complementary, as it provides measurements, on a large number of links, of
+how different and how unpredictable the channel is across the states of one antenna.
+
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews the related
+work. Section~\ref{sec:model} describes the two settings that we consider.
+Section~\ref{sec:method} explains the test bed and the methodology.
+Section~\ref{sec:eval} presents the evaluation. Section~\ref{sec:conclusion} concludes the
+paper.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{CSI as a fingerprint.} A large body of work uses the CSI to tell links apart. The
+authors in \cite{xiao2008} use the frequency response of the channel to authenticate a
+transmitter, and \cite{liu2014} and \cite{jiang2013} build user and frame authentication on
+the CSI reported by commodity Wi-Fi cards. Fingerprint-based localization systems such as
+\cite{sen2012} and \cite{wang2017} record the CSI at known spots and later match a new
+measurement against them. All of these systems enroll a fingerprint and assume that the
+antennas stay as they were at the time of enrollment, which is different from the question we
+study.
+
+\textbf{CSI and orientation.} The closest work to ours is \cite{chan2021}, which uses the
+same chipset and CSI tool that we use. The authors rotate a single-antenna CSI detector by
+45$^\circ$ to the left and to the right at seven reference points in one lab, and use the
+change in the CSI to detect that the device was tampered with. They remark that the waveforms
+do not transfer across orientations, but they train at one orientation only and do not test
+whether a link can be recognized among other candidates after a rotation. The authors in
+\cite{mukherjee2023} mount an AP antenna on a servo motor and compare the CSI at
+corresponding antenna angles to decide whether two packets come from the same location, which
+is different from asking what happens at an orientation that was not enrolled.
+
+\textbf{Antenna-domain protection.} Secur-Fi \cite{meng2023} is the closest defense in the
+antenna domain. It uses a switch board and a microcontroller to hop the transmission among
+four antennas according to a secret schedule, such that a multi-antenna eavesdropper behind a
+wall cannot track people or sense their activity and breathing, while an authorized receiver
+that knows the schedule can undo the switching. The authors in \cite{wang2011} shape the
+radiation pattern of an antenna array to mislead localization based on the received signal
+strength, and evaluate the idea in simulation. Reconfigurable and rotating antennas have also
+been used to randomize the channel for secret key generation \cite{pan2021,melcher2020}. We
+note that these designs assume that different antenna states give independent channels, and
+do not measure it.
+
+\textbf{Signal-domain and environment-domain obfuscation.} The authors in
+\cite{cominelli2021} randomize the transmitted waveform to hide the position of a person from
+a hidden receiver, and WiCloak \cite{jiang2024} injects a fake channel at the transmitter to
+protect a device against time-of-flight localization. The authors in \cite{stephan2025} show
+that a receiver with many antennas can remove this kind of obfuscation, because it is common
+to all receive antennas. IRShield \cite{staat2022} takes an alternate approach and randomizes
+a reflecting surface placed next to the router to hide human motion.
+
+\textbf{Mechanical antennas for performance.} Re-orienting an AP or its antennas has been
+shown to improve the throughput \cite{jian2017}, and the tuning can be automated with a servo
+motor \cite{taya2026}. Models of rotatable antennas describe the effect of a rotation as a
+change in directional gain and polarization at a fixed position \cite{rotatable2026}. These
+efforts optimize a scalar such as the capacity and do not consider the CSI as a fingerprint.
+
+\begin{table}[t]
+\caption{COMPARISON WITH SECUR-FI}
+\label{tab:securfi}
+\centering
+\footnotesize
+\begin{tabular}{p{1.7cm}p{2.7cm}p{2.9cm}}
+\toprule
+ & Secur-Fi \cite{meng2023} & This paper \\
+\midrule
+Protected & People in the room & Fingerprint of the link \\
+Mechanism & Electronic switching among four antennas & Re-orientation of one stock antenna \\
+Receiver & Needs the secret schedule & Unchanged \\
+Observer & Multi-antenna, through a wall & Single antenna \\
+Antenna states & Shown on example traces & Measured on 408 links \\
+Nature & A built system & A measurement study \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our work is different from all of the above in that it measures, on 408 links, how the CSI
+fingerprint of a link at one antenna orientation relates to its fingerprint at another, with
+the probe orientation held out, and quantifies what this means both for a verifier and for an
+observer. Table~\ref{tab:securfi} compares our work with Secur-Fi. The two address different
+leaks through related means. Secur-Fi does not consider whether a static link can be
+recognized, and we do not consider whether people can be sensed. As such, our work is
+complementary to existing antenna-domain defenses, as it provides evidence for the mechanism
+that they rely on and is not a defense system by itself.
+
+\section{Problem Setting}
+\label{sec:model}
+
+This section describes the two settings that are considered in this paper. In both settings,
+an AP transmits frames to its clients and one of its antennas can be set to a number of
+orientations. A \emph{link} refers to one transmitter and receiver geometry, i.e., the AP and
+one receiver location. The \emph{fingerprint} of a link at an orientation is an estimate of
+the CSI of the link obtained from a short capture of frames, as explained in
+Section~\ref{sec:method}.
+
+\subsection{Verifier}
+
+In the first setting, a verifier has enrolled the fingerprint of a link and later receives a
+probe that claims to come from the same link. The verifier computes the distance between the
+probe and the enrolled fingerprint and accepts the probe if the distance is below a threshold.
+This is the basic operation behind CSI-based authentication, localization, and tamper
+detection. A genuine probe comes from the enrolled link, and an impostor probe comes from a
+different link. The question is how the verifier behaves when the genuine probe is measured at
+an antenna orientation that was not enrolled.
+
+\subsection{Passive Observer}
+
+In the second setting, a passive observer with one single-antenna receiver wishes to recognize
+which link it is observing, for example to follow a device over time. The observer is assumed
+to be strong within these limits. To be more specific, it has enrolled several antenna
+orientations of every candidate link, it knows that the antenna is being re-oriented, and it
+may train its matcher on other links that were recorded under rotation. It then observes a
+link at an orientation that was not enrolled and has to say which of the candidate links it
+is. We note that an observer with multiple antennas is outside the scope of this paper.
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Test Bed}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Latex]
+  % AP
+  \node[draw,minimum width=1.7cm,minimum height=0.55cm,fill=gray!15] (ap) at (0,0) {AP};
+  \node[draw,minimum width=0.45cm,minimum height=0.3cm,fill=gray!40] (servo) at (0,0.43) {};
+  \node[left=0.05cm of servo] {servo};
+  \draw[line width=1.4pt] (0,0.58) -- ++(90:1.15);
+  \foreach \a in {30,60,120,150} {\draw[gray,dashed] (0,0.58) -- ++(\a:1.15);}
+  \node at (1.25,1.25) {30$^\circ$};
+  \node at (-1.3,1.25) {150$^\circ$};
+  \node at (0,1.9) {90$^\circ$};
+  % receiver
+  \node[draw,minimum width=1.5cm,minimum height=0.55cm,fill=gray!15,align=center] (rx) at (5.2,0)
+     {Receiver};
+  \draw[line width=1.0pt] (5.2,0.28) -- ++(90:0.45);
+  \node[align=center] at (5.2,-0.75) {single antenna,\\CSI capture};
+  \node[align=center] at (0,-0.75) {one antenna tilted\\to five orientations};
+  \draw[->] (0.75,0.85) -- node[above]{HT40 frames, beacons} (4.5,0.5);
+  \draw[->,gray] (0.75,0.85) .. controls (2.5,2.3) .. (4.6,0.65);
+  \draw[->,gray] (0.9,0.1) .. controls (2.6,-0.9) .. (4.4,-0.05);
+  \node[gray] at (2.7,2.05) {multipath};
+\end{tikzpicture}
+\caption{Overview of the test bed. One external antenna of the AP is tilted by a servo motor
+while a single-antenna receiver records the CSI. Each receiver location gives one link.}
+\label{fig:overview}
+\end{figure}
+
+Fig.~\ref{fig:overview} shows an overview of the test bed. The AP is a TP-Link N750 wireless
+router running OpenWrt \cite{openwrt}. One of its external antennas is connected to a hobby
+servo motor that tilts the antenna in a vertical plane about its hinge, where 90$^\circ$ is
+the upright position. The receiver is a Raspberry Pi 4, which has a single internal antenna
+and a bcm43455c0 Wi-Fi chip. We installed the Nexmon CSI tool \cite{gringoli2019} on the
+receiver to record the CSI of the frames transmitted by the AP on channel 36 in the 5 GHz
+band with a bandwidth of 40 MHz. A laptop sends pings through the AP such that the AP
+transmits data frames continuously.
+
+\subsection{Data Collection}
+
+The experiments were conducted in classrooms, computing labs, and office spaces of a
+university building. The AP was kept stationary and the receiver was moved to a new location
+for every link. The data collection protocol is as follows:
+\begin{itemize}
+\item For each link, the antenna was set to 30$^\circ$, 60$^\circ$, 90$^\circ$, 120$^\circ$,
+and 150$^\circ$ in turn.
+\item At each orientation, one capture of about 2 seconds was recorded, which contains
+roughly 1000 packets. The captures of a link are about 6 seconds apart.
+\item Each orientation of a link was visited once.
+\item At 64 of the links, the orientations 0$^\circ$ and 180$^\circ$ were recorded as well.
+\item At 76 additional locations, the antenna was held at one orientation for all five
+captures. These locations are used only as a static baseline.
+\end{itemize}
+
+The captures contain two kinds of frames. About 94\% of the packets are 40 MHz High
+Throughput (HT40) data frames, which give 113 usable subcarriers, and most of the remaining
+packets are 20 MHz beacons with 56 usable subcarriers. We analyze the two kinds of frames
+separately and never compare them with each other. The HT40 frames are used for the main
+results and the beacons serve as a secondary check. We note that we only use a link when
+every one of its orientation files has at least 100 HT40 packets, which leaves 408 links. For
+the beacons, we require at least 8 packets in every file, which leaves 417 links. In total,
+the dataset contains more than 2.6 million CSI packets.
+
+\subsection{Fingerprint Estimation}
+
+The CSI was processed following the conventions of the Nexmon CSI tool. The guard, DC, and
+edge subcarriers do not contain actual measurements and are removed. Since the receiver does
+not report the gain that it applies, each packet is scaled to unit power. A packet is dropped
+when it is an outlier against the median profile of its capture, which removes about 2\% of
+the HT40 packets and about 3\% of the beacons. The amplitude fingerprint of a link at an
+orientation is then the median amplitude of each subcarrier over the capture. The raw packets
+sometimes contain a spike on a single subcarrier, and using the median removes it. For the
+matchers that use the phase, we also compute a complex fingerprint by removing the linear
+phase slope and the common phase of each packet and then averaging the packets coherently.
+
+\subsection{Fingerprint Distance}
+
+Let $a$ and $b$ be two amplitude fingerprints, each a vector with one value per subcarrier.
+We define the distance between them as
+\begin{equation}
+d(a,b) = 1 - \frac{\left(\sum_{j=1}^{N} a_j b_j\right)^2}{\sum_{j=1}^{N} a_j^2 \sum_{j=1}^{N} b_j^2},
+\label{eq:dist}
+\end{equation}
+where $a_j$ and $b_j$ are the amplitudes at subcarrier $j$ and $N$ is the number of
+subcarriers. The distance is 0 when the two fingerprints have the same shape and does not
+depend on their scale, which is needed because the gain of the receiver is unknown. For
+complex fingerprints, the complex scalar and the linear phase that best align the two
+fingerprints are applied first.
+
+\subsection{Matchers}
+\label{sec:matchers}
+
+The observer of Section~\ref{sec:model} is evaluated with the following matchers:
+\begin{itemize}
+\item \textbf{Amplitude shape}, which uses the distance in (\ref{eq:dist}).
+\item \textbf{Complex CSI}, which uses the complex fingerprint after the phase is sanitized.
+\item \textbf{Power-delay profile}, which compares the fingerprints in the delay domain.
+\item \textbf{Received power}, which uses only the average received power of the capture.
+\item \textbf{Power and shape}, a weighted combination of the two, with the weight tuned on
+training links.
+\item \textbf{Learned matchers}, namely a Linear Discriminant Analysis (LDA) embedding and a
+neural embedding trained with a supervised contrastive loss. Both are trained on links that
+are not among the candidates, with the goal of mapping the different orientations of a link
+close to each other.
+\end{itemize}
+The learned matchers model an observer who knows that the antenna is being re-oriented and
+has studied rotating links elsewhere.
+
+\section{Evaluation}
+\label{sec:eval}
+
+We evaluated the fingerprints of the 408 links to answer a number of questions. Such
+questions include:
+\begin{itemize}
+\item How different is the fingerprint of a link at a new antenna orientation, compared to
+the fingerprint of a different link?
+\item Is the change caused by the re-orientation, or by the time between two captures?
+\item What does a fingerprint verifier do when the antenna is at an orientation that was not
+enrolled?
+\item Can a passive observer that has enrolled other orientations still identify the link?
+\item Can the fingerprint at one orientation be explained or predicted from the others?
+\item What does a re-orientation cost the link?
+\end{itemize}
+
+\subsection{Environment}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig12_delay_spread.png}
+\caption{Delay spread of the measured links. (a) Correlation of the power on two subcarriers
+as a function of their frequency separation, compared with synthetic channels of known rms
+delay spread. (b) Estimated rms delay spread of each link.}
+\label{fig:delay}
+\end{figure*}
+
+We first characterize the kind of channels that the dataset represents. The rate at which the
+power on two subcarriers decorrelates as they move apart in frequency gives the rms delay
+spread of a link. Fig.~\ref{fig:delay}(a) shows the measured correlation along with that of
+synthetic channels with the delay spreads of the IEEE 802.11n channel models
+\cite{erceg2004}, which were passed through the same subcarrier layout and estimator. It can
+be seen that the measured curve is close to that of model C, which represents a small office.
+The pooled rms delay spread is about 26 ns. Fig.~\ref{fig:delay}(b) shows that the estimates
+of the individual links are spread no wider than what the estimator returns when every link
+has a delay spread of 30 ns. This means that the links form a single population, and that our
+results should be read as holding for channels that resemble a small office.
+
+\subsection{Fingerprints at Different Orientations}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig02_samples.png}
+\caption{Two example links. Left: individual packets at one orientation and the resulting
+fingerprint. Middle and right: the amplitude and phase fingerprints of the same link at the
+five antenna orientations.}
+\label{fig:samples}
+\end{figure*}
+
+Fig.~\ref{fig:samples} shows the measurements of two example links. It can be seen from the
+left column that, within one capture, the packets lie on top of the fingerprint apart from
+the occasional spikes. On the other hand, the middle and right columns show that the same
+link produces visibly different amplitude and phase profiles at the five orientations, with
+peaks and notches at different subcarriers. There is also no gradual drift from 30$^\circ$ to
+150$^\circ$.
+
+To quantify this, we compare three kinds of fingerprint pairs: the two halves of one capture,
+the same link at two different orientations, and two different links at the same orientation.
+Table~\ref{tab:dist} summarizes the median distance for each kind, and
+Fig.~\ref{fig:dist}(a) shows the distributions. We make the following observations:
+\begin{itemize}
+\item Within a capture, the fingerprint is very stable, with a median distance of about
+0.00005.
+\item When the antenna is re-oriented by 30$^\circ$, the median distance of the same link is
+about 0.23, which is more than three orders of magnitude higher.
+\item The median distance between two different links is about 0.24. The distributions for
+the same link at another orientation and for a different link lie almost on top of each
+other.
+\item As can be seen in Fig.~\ref{fig:dist}(b), the distance does not grow with the angular
+separation. The change is already complete at 30$^\circ$, the smallest step in our data.
+\item The beacons show the same pattern at a slightly lower level, as the 20 MHz profiles are
+more alike in general.
+\end{itemize}
+
+\begin{table}[t]
+\caption{MEDIAN FINGERPRINT DISTANCE (95\% INTERVAL OVER LINKS)}
+\label{tab:dist}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Pair & HT40 frames & Beacons \\
+\midrule
+Within one capture & 0.00005 & 0.00008 \\
+Same link, 30$^\circ$ apart & 0.229 (0.219--0.244) & 0.162 (0.152--0.172) \\
+Same link, 60$^\circ$ apart & 0.238 (0.225--0.252) & 0.164 (0.153--0.171) \\
+Same link, 90$^\circ$ apart & 0.241 (0.234--0.252) & 0.177 (0.168--0.194) \\
+Same link, 120$^\circ$ apart & 0.243 (0.226--0.254) & 0.162 (0.151--0.181) \\
+Different link & 0.244 (0.238--0.249) & 0.164 (0.160--0.168) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig03_distances.png}
+\caption{Fingerprint distances. (a) Distribution of the distance for the three kinds of
+pairs, on a logarithmic axis. (b) Median distance of the same link as a function of the
+angular separation between the two orientations, with the level of different links (dashed)
+and of one capture (dotted).}
+\label{fig:dist}
+\end{figure*}
+
+It should be noted that a distance of 0.23 does not mean that the two profiles have nothing
+in common. Two fingerprints at different orientations are still broadly alike, as any two
+indoor amplitude profiles are. The point is that they are no more alike than the fingerprints
+of two different links. In other words, after a re-orientation, the fingerprint no longer
+carries information that is specific to the link.
+
+\subsection{Static Baseline}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig13_static_baseline.png}
+\caption{Static baseline. (a) Fingerprint distance within one capture, between separate
+captures with the antenna held at one orientation, and after a re-orientation. (b) Range of
+the received power across the five captures of a location.}
+\label{fig:static}
+\end{figure*}
+
+Since each orientation is recorded in a separate capture, a natural question is whether the
+change comes from the re-orientation or simply from taking a new capture a few seconds later.
+The 76 static locations answer this question, because the antenna was held at one orientation
+for all five captures. Fig.~\ref{fig:static}(a) shows that the fingerprints from separate
+captures at the static locations differ by about 0.0003, for captures that are between 6 and
+30 seconds apart. This is a few times the level within one capture and roughly a thousand
+times lower than the distance after a 30$^\circ$ re-orientation. As shown in
+Fig.~\ref{fig:static}(b), the received power at a static location stays within a fraction of
+a dB across the five captures, whereas it varies by a median of about 6 dB across the
+orientations of a link. In addition, a static location is identified from a separate capture
+among the 76 candidates more than 99\% of the time. We also found that, for the links with a
+re-oriented antenna, the distance does not depend on the time between the two captures.
+Therefore, the changes reported in this section are due to the re-orientation and not due to
+the passage of time.
+
+\subsection{Consequence 1: Fragility of Fingerprint Verifiers}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig04_verifier.png}
+\caption{Verifier behavior. (a) Fraction of probes accepted as a function of the threshold.
+(b) Trade-off between rejecting genuine probes and accepting impostor probes.}
+\label{fig:verifier}
+\end{figure*}
+
+We now evaluate the verifier of Section~\ref{sec:model}. Three kinds of probes are
+considered. A genuine probe with the orientation unchanged is the other half of the enrolled
+capture. A genuine probe at a new orientation is the same link at an orientation that was not
+enrolled, and when several orientations are enrolled the nearest one is used. An impostor
+probe is a different link at an enrolled orientation.
+
+Fig.~\ref{fig:verifier}(a) shows the fraction of probes that the verifier accepts for each
+threshold, and Table~\ref{tab:verifier} lists a number of operating points. It can be seen
+that, while the antenna is untouched, a tight threshold accepts almost every genuine probe and
+no impostor. However, the same threshold rejects the genuine link at a new orientation every
+time. When the threshold is loosened, the genuine probes at a new orientation and the
+impostor probes are accepted at almost the same rate, and the two curves in
+Fig.~\ref{fig:verifier}(a) overlap. For example, when the threshold is loosened until 95\% of
+the genuine probes pass, about 94\% of the impostor probes pass as well.
+
+\begin{table}[t]
+\caption{VERIFIER OUTCOMES (HT40 FRAMES, ONE ORIENTATION ENROLLED)}
+\label{tab:verifier}
+\centering
+\footnotesize
+\begin{tabular}{p{3.4cm}ccc}
+\toprule
+ & \multicolumn{2}{c}{Genuine accepted} & Impostor \\
+Threshold & unchanged & new orient. & accepted \\
+\midrule
+Tight (99.9\% of unchanged genuine probes pass) & 99.9\% & 0.0\% & 0.0\% \\
+Loosened to 50\% genuine & 100\% & 50.0\% & 48.4\% \\
+Loosened to 90\% genuine & 100\% & 90.0\% & 89.4\% \\
+Loosened to 95\% genuine & 100\% & 95.0\% & 94.3\% \\
+Loosened to 99\% genuine & 100\% & 99.0\% & 98.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{EQUAL ERROR RATE OF THE VERIFIER}
+\label{tab:eer}
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Condition & HT40 frames & Beacons \\
+\midrule
+Orientation unchanged & 0.1\% & 0.3\% \\
+New orientation, one enrolled & 49.1\% & 49.8\% \\
+New orientation, four enrolled & 47.0\% & 47.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:eer} summarizes the Equal Error Rate (EER), i.e., the operating point at which
+the fraction of rejected genuine probes equals the fraction of accepted impostor probes. The
+EER is about 0.1\% when the orientation is unchanged and close to 50\% at a new orientation,
+which is what a verifier that guesses would achieve. Enrolling four orientations instead of
+one only lowers the EER to about 47\%, and Fig.~\ref{fig:verifier}(b) shows that the
+trade-off curve stays next to the diagonal in both cases. The beacons behave the same way.
+
+This means that a CSI fingerprint is bound to the physical state of the antenna. An antenna
+that is knocked, adjusted, or deliberately moved invalidates the enrollment without any other
+change to the link, and a system that relies on CSI fingerprints should either keep its
+antennas fixed or enroll again after the antenna has moved.
+
+\subsection{Consequence 2: Unlinkability Against a Passive Observer}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig05_identification.png}
+\caption{Identification of a link at an orientation that was not enrolled. (a) Fraction of
+links identified by each matcher among 81 candidates, with 95\% intervals. (b) The same
+observer with and without a re-orientation.}
+\label{fig:ident}
+\end{figure*}
+
+We next evaluate the passive observer of Section~\ref{sec:model}. The links are divided into
+five folds, such that each gallery holds 81 candidate links for the HT40 frames and 83 for the
+beacons. Four orientations of every candidate are enrolled and the fifth is used as the
+probe, and every orientation is held out in turn. The learned matchers are trained on the
+links of the other folds. The intervals are bootstrapped over links.
+
+Table~\ref{tab:ident} summarizes the results and Fig.~\ref{fig:ident} shows them for the HT40
+frames. We make the following observations:
+\begin{itemize}
+\item Every matcher identifies the link at the new orientation about 2 to 3\% of the time,
+where a random guess is correct 1.2\% of the time. The best matcher, the LDA embedding,
+reaches about 3\%.
+\item Using the phase or the delay domain does not help over the amplitude shape, and neither
+does combining the cues.
+\item The learned matchers, which were trained for rotation invariance on more than 300 other
+links, stay within the same range.
+\item When the orientation is unchanged, the same observer identifies a link among all 408
+links essentially every time. We note that this is a comparison within one capture, and
+shows that the fingerprint is stable over seconds.
+\item The beacons give the same picture.
+\end{itemize}
+
+\begin{table}[t]
+\caption{IDENTIFICATION AT AN ORIENTATION THAT WAS NOT ENROLLED}
+\label{tab:ident}
+\centering
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{HT40 frames} & \multicolumn{2}{c}{Beacons} \\
+Matcher & Top-1 & AUC & Top-1 & AUC \\
+\midrule
+Random guess & 1.2\% & 0.50 & 1.2\% & 0.50 \\
+Amplitude shape & 1.9\% & 0.52 & 1.7\% & 0.51 \\
+Complex CSI & 2.4\% & 0.52 & 2.1\% & 0.52 \\
+Power-delay profile & 1.8\% & 0.51 & 1.6\% & 0.51 \\
+Received power & 2.1\% & 0.58 & 2.5\% & 0.57 \\
+Power and shape & 2.7\% & 0.57 & 2.7\% & 0.55 \\
+LDA embedding & 3.1\% & 0.56 & 2.6\% & 0.55 \\
+Contrastive embedding & 2.3\% & 0.54 & 2.5\% & 0.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig06_scaling.png}
+\caption{Effect of what the observer has enrolled. (a) Fraction of links identified as a
+function of the number of enrolled orientations. (b) Fraction of links identified as a
+function of the number of candidate links.}
+\label{fig:scaling}
+\end{figure*}
+
+A stronger observer could enroll more orientations or face fewer candidates.
+Fig.~\ref{fig:scaling}(a) shows that the identification rate stays at about 2\% whether one
+or four orientations are enrolled. Fig.~\ref{fig:scaling}(b) shows the identification rate
+for different gallery sizes. With 10 candidates the complex CSI matcher is correct about 14\%
+of the time, where a random guess gives 10\%, and the margin over a random guess stays
+between one and about two and a half times for every gallery size up to all 408 links. We
+also repeated the experiment at the 64 links that have seven orientations, with six enrolled
+and the seventh probed, and the identification rate is about 3\% where a random guess gives
+1.6\%.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig07_roc.png}
+\caption{Deciding whether two fingerprints at different orientations belong to the same
+link.}
+\label{fig:roc}
+\end{figure}
+
+The observer may also only wish to decide whether two fingerprints at different orientations
+belong to the same link. Fig.~\ref{fig:roc} shows this decision for the matchers that do not
+need training, and Table~\ref{tab:ident} lists the Area Under the Curve (AUC). The shape-based
+matchers are very close to the diagonal. The only cue that is noticeably above it is the
+received power, with an AUC of about 0.58. This means that the average signal strength of a
+link is the one property that partly survives a re-orientation, which we look into in the
+next section.
+
+\subsection{Why the Fingerprint Does Not Transfer}
+
+We ran three checks on whether the fingerprint at one orientation carries information about
+another.
+
+\textbf{Polarization model.} If a re-orientation acted only by rotating the polarization of
+the antenna, the power on each subcarrier would follow
+\begin{equation}
+|h(\theta)|^2 = A + B\cos 2\theta + C\sin 2\theta,
+\label{eq:pol}
+\end{equation}
+where $\theta$ is the orientation of the antenna and $A$, $B$, and $C$ are coefficients that
+depend on the link and the subcarrier. We fit the three coefficients to the five orientations
+of each link. With three coefficients and five points, the model leaves half of the variance
+across orientations unexplained when the data has no structure. As a control, we replace the
+five orientations of a link by five fingerprints from different links. The model leaves a
+median of about 47\% of the variance unexplained for the five orientations of one link and
+about 48\% for the control. This means that the polarization model in (\ref{eq:pol}) explains
+no more for one link than for unrelated links at this spacing.
+
+\textbf{Prediction.} We also test whether the fingerprint at a held-out orientation can be
+predicted from the other orientations of the same link. The methods include copying the
+nearest measured orientation, averaging the measured orientations, interpolating linearly in
+angle, and a ridge regression that is trained on other links. As references, we use the
+average profile of the dataset, which uses no measurement of the link at all, and the
+fingerprint of a different link. Table~\ref{tab:pred} summarizes the median error and
+Fig.~\ref{fig:pred} shows one of the tasks. It can be seen that copying the nearest
+orientation is as far from the measured fingerprint as the fingerprint of a different link.
+Averaging and regression lower the error, but only towards the average profile of the
+dataset. None of the methods that use the measurements of the link is better than the
+dataset average.
+
+\begin{table}[t]
+\caption{MEDIAN ERROR WHEN PREDICTING A HELD-OUT ORIENTATION (HT40 FRAMES)}
+\label{tab:pred}
+\centering
+\footnotesize
+\begin{tabular}{p{3.0cm}ccc}
+\toprule
+ & 60, 120 & 30, 90 & 30, 60, 90 \\
+Method & $\rightarrow$ 90$^\circ$ & $\rightarrow$ 60$^\circ$ & $\rightarrow$ 120$^\circ$ \\
+\midrule
+Copy nearest orientation & 0.231 & 0.242 & 0.226 \\
+Mean of measured & 0.177 & 0.171 & 0.160 \\
+Linear interpolation & 0.177 & 0.171 & 0.412 \\
+Ridge regression & 0.139 & 0.143 & 0.149 \\
+Dataset average & 0.134 & 0.138 & 0.133 \\
+Different link & 0.237 & 0.251 & 0.262 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig09_prediction.png}
+\caption{Median error when predicting the fingerprint at 90$^\circ$ from the fingerprints at
+60$^\circ$ and 120$^\circ$ of the same link.}
+\label{fig:pred}
+\end{figure}
+
+\textbf{What survives.} Finally, we compute the intraclass correlation of several statistics
+of a link across its orientations, i.e., the share of the variance that belongs to the link
+as opposed to the orientation. The received power has an intraclass correlation of roughly
+0.4. Statistics that describe the shape of the channel, such as the rms delay spread, the
+spectral flatness, and the depth of the deepest notch, are all below 0.1. This is why the
+received power is the only useful cue for the observer in the previous section.
+
+A re-orientation therefore does not behave like a small perturbation of one channel. The
+0$^\circ$ and 180$^\circ$ orientations offer a hint as to why. In these two orientations the
+antenna lies along the same axis and only its position differs, yet the median distance
+between them is about 0.2, which is as large as that between perpendicular orientations. The
+change is thus likely due to the movement of the radiating element as the antenna tilts
+about its hinge, in addition to the change in polarization and radiation pattern. At 5 GHz
+the wavelength is about 5.8 cm, so that a movement of a few centimeters places the antenna at
+a different point of the indoor multipath field. We note that the geometry of the antenna was
+not measured.
+
+\subsection{Cost to the Link}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig11_cost.png}
+\caption{Cost of a re-orientation in received power. (a) Received power at a tilted
+orientation relative to upright. (b) Mean gain when several orientations are probed and the
+best one is kept.}
+\label{fig:cost}
+\end{figure*}
+
+An AP that changes the orientation of its antenna also changes the quality of its own link.
+We measure this cost in terms of the received power. Fig.~\ref{fig:cost}(a) shows the
+received power at a tilted orientation relative to the upright position. On average, an
+orientation chosen at random is only about 0.4 dB below upright. However, about one in five
+choices is more than 3 dB below upright. On the other hand, the upright position is not
+special. Fig.~\ref{fig:cost}(b) shows that probing several orientations and keeping the best
+one gives a gain of up to about 3 dB over a single random orientation. For example, an AP
+that chooses at random between the two best orientations of a link is about 2 dB better off
+than an AP that stays upright. This means that a re-orientation can be designed such that it
+costs the link very little, at the expense of fewer antenna states.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presented a measurement study of what happens to the CSI fingerprint of a Wi-Fi
+link when the antenna of the AP is re-oriented. We mounted one antenna of a commodity AP on a
+servo motor and recorded the CSI at a single-antenna receiver for five orientations on 408
+indoor links. We found that, after a re-orientation, the fingerprint of a link is as
+different from its enrolled fingerprint as the fingerprint of a different link, and that this
+has two security consequences. First, a fingerprint verifier that is almost error free while
+the antenna is untouched reaches an equal error rate of close to 50\% at a new orientation,
+and enrolling more orientations does not help. Second, a passive single-antenna observer
+identifies a link at an orientation that it has not enrolled within about two percentage
+points of a random guess, even with matchers that were trained to be robust to rotation. We
+also showed that a polarization model does not explain the change, that the fingerprint at
+one orientation cannot be predicted from the others, and that a re-orientation costs the link
+little received power on average.
+
+As a first study, this work has a clear scope. The antenna was set to five orientations that
+are 30$^\circ$ apart, so the angular width over which a fingerprint survives is not resolved,
+and an observer that has already enrolled an orientation will recognize it. The observer has
+a single antenna, and observers with antenna arrays or angle-of-arrival estimation were not
+tested. Each orientation of a link was visited once, so we cannot say how precisely an
+antenna must return to an earlier orientation for the fingerprint to match again. The
+measurements come from one AP in one type of environment, and the cost was measured as
+received power only. Our work provides evidence for a mechanism and is not a defense system.
+
+Our future work includes measuring finer orientation steps and repeated visits to the same
+orientation. We also plan to evaluate multi-antenna observers and to measure the effect of a
+re-orientation on the throughput of the link. We believe our findings can serve as a
+guideline for future systems that rely on CSI fingerprints, and as evidence for defenses that
+change the state of the transmit antenna.
+
+\begin{thebibliography}{00}
+
+\bibitem{xiao2008} L. Xiao, L. J. Greenstein, N. B. Mandayam, and W. Trappe, ``Using the
+physical layer for wireless authentication in time-variant channels,'' \emph{IEEE
+Transactions on Wireless Communications}, vol. 7, no. 7, pp. 2571--2579, 2008.
+
+\bibitem{liu2014} H. Liu, Y. Wang, J. Liu, J. Yang, and Y. Chen, ``Practical user
+authentication leveraging channel state information (CSI),'' in \emph{Proc. ACM Symposium on
+Information, Computer and Communications Security (ASIA CCS)}, 2014, pp. 389--400.
+
+\bibitem{jiang2013} Z. Jiang, J. Zhao, X.-Y. Li, J. Han, and W. Xi, ``Rejecting the attack:
+Source authentication for Wi-Fi management frames using CSI information,'' in \emph{Proc.
+IEEE INFOCOM}, 2013, pp. 2544--2552.
+
+\bibitem{sen2012} S. Sen, B. Radunovic, R. R. Choudhury, and T. Minka, ``You are facing the
+Mona Lisa: Spot localization using PHY layer information,'' in \emph{Proc. ACM MobiSys},
+2012, pp. 183--196.
+
+\bibitem{wang2017} X. Wang, L. Gao, S. Mao, and S. Pandey, ``CSI-based fingerprinting for
+indoor localization: A deep learning approach,'' \emph{IEEE Transactions on Vehicular
+Technology}, vol. 66, no. 1, pp. 763--776, 2017.
+
+\bibitem{chan2021} P. Y. Chan, A. I-C. Lai, P.-Y. Wu, and R.-B. Wu, ``Physical tampering
+detection using single COTS Wi-Fi endpoint,'' \emph{Sensors}, vol. 21, no. 16, 2021.
+
+\bibitem{ma2019} Y. Ma, G. Zhou, and S. Wang, ``WiFi sensing with channel state information:
+A survey,'' \emph{ACM Computing Surveys}, vol. 52, no. 3, 2019.
+
+\bibitem{axe200} TP-Link, ``Archer AXE200 Omni: AXE11000 tri-band Wi-Fi 6E router.''
+[Online]. Available: \url{https://www.tp-link.com/us/home-networking/wifi-router/archer-axe200-omni/}
+
+\bibitem{mukherjee2023} A. Mukherjee, T. Moody, M. Strawn, and M. Osti, ``Anti-spoofing for
+single-antenna devices using rotational channel state information,'' in \emph{Proc.
+International Conference on Wireless and Mobile Communications (ICWMC)}, 2023.
+
+\bibitem{meng2023} X. Meng, J. Zhou, X. Liu, X. Tong, W. Qu, and J. Wang, ``Secur-Fi: A
+secure wireless sensing system based on commercial Wi-Fi devices,'' in \emph{Proc. IEEE
+INFOCOM}, 2023.
+
+\bibitem{wang2011} T. Wang and Y. Yang, ``Location privacy protection from RSS localization
+system using antenna pattern synthesis,'' in \emph{Proc. IEEE INFOCOM}, 2011, pp. 2408--2416.
+
+\bibitem{pan2021} Y. Pan, Z. Xu, M. Li, and L. Lazos, ``Man-in-the-middle attack resistant
+secret key generation via channel randomization,'' arXiv preprint arXiv:2106.02731, 2021.
+
+\bibitem{melcher2020} J. Melcher \emph{et al.}, ``Demo: iJam with channel randomization,''
+arXiv preprint arXiv:2007.03201, 2020.
+
+\bibitem{cominelli2021} M. Cominelli, F. Kosterhon, F. Gringoli, R. Lo Cigno, and A. Asadi,
+``IEEE 802.11 CSI randomization to preserve location privacy: An empirical evaluation in
+different scenarios,'' \emph{Computer Networks}, vol. 191, 2021.
+
+\bibitem{jiang2024} J. Jiang \emph{et al.}, ``WiCloak: Protect location privacy of WiFi
+devices,'' in \emph{Proc. ACM/IEEE IPSN}, 2024.
+
+\bibitem{stephan2025} P. Stephan, F. Euchner, and S. ten Brink, ``CSI obfuscation:
+Single-antenna transmitters can not hide from adversarial multi-antenna radio localization
+systems,'' in \emph{Proc. International Workshop on Smart Antennas (WSA)}, 2025.
+
+\bibitem{staat2022} P. Staat \emph{et al.}, ``IRShield: A countermeasure against adversarial
+physical-layer wireless sensing,'' in \emph{Proc. IEEE Symposium on Security and Privacy
+(S\&P)}, 2022.
+
+\bibitem{jian2017} Y. Jian, S. Lall, and R. Sivakumar, ``Poster: Twirl: On the benefits of
+adapting orientation of a WiFi access-point,'' in \emph{Proc. ACM MobiSys}, 2017.
+
+\bibitem{taya2026} A. Taya, Y. Nishiyama, and K. Sezaki, ``A mechanical Wi-Fi antenna device
+for automatic orientation tuning with Bayesian optimization,'' in \emph{Proc. IEEE CCNC},
+2026.
+
+\bibitem{rotatable2026} ``Rotatable antenna-empowered wireless networks: A tutorial,'' arXiv
+preprint arXiv:2603.25559, 2026.
+
+\bibitem{openwrt} ``OpenWrt: A Linux operating system targeting embedded devices.'' [Online].
+Available: \url{https://openwrt.org/}
+
+\bibitem{gringoli2019} F. Gringoli, M. Schulz, J. Link, and M. Hollick, ``Free your CSI: A
+channel state information extraction platform for modern Wi-Fi chipsets,'' in \emph{Proc.
+ACM WiNTECH}, 2019, pp. 21--28.
+
+\bibitem{erceg2004} V. Erceg \emph{et al.}, ``TGn channel models,'' IEEE 802.11-03/940r4,
+2004.
+
+\end{thebibliography}
+
+\end{document}
