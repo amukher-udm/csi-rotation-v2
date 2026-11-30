@@ -219,16 +219,21 @@ router running OpenWrt \cite{openwrt}. One of its external antennas is connected
 servo motor that tilts the antenna in a vertical plane about its hinge, where 90$^\circ$ is
 the upright position. The receiver is a Raspberry Pi 4 with a single internal antenna. We
 installed the Nexmon CSI tool \cite{gringoli2019} on the receiver to record the CSI of the
-frames transmitted by the AP on channel 36 with a bandwidth of 40 MHz. The receiver
-reports the CSI of one spatial stream on its single receive chain, along with a Received
+frames transmitted by the AP on channel 36 with a bandwidth of 40 MHz. A laptop placed in
+the same room sends pings through the AP such that the AP transmits data frames
+continuously, and the receiver only listens. The AP was configured to transmit on the
+re-oriented antenna only, and every packet in the captures carries a single spatial stream.
+The receiver
+reports the CSI of this stream on its single receive chain, along with a Received
 Signal Strength Indicator (RSSI) for every packet in steps of 1 dB, which we use as the
-received power. We note that the transmit chain configuration of the AP was not logged. The
+received power. The
 experiments were conducted in a computer lab and a classroom, with a roughly even mix of
 line-of-sight and non-line-of-sight locations. The AP was kept stationary and the receiver
-was moved to a new location for every link. The protocol is as follows:
+was moved to a new location for every link. The re-orientation and the captures were run by
+a script. The protocol is as follows:
 \begin{itemize}
 \item For each link, the antenna was set to 30$^\circ$, 60$^\circ$, 90$^\circ$, 120$^\circ$,
-and 150$^\circ$ in turn, and each orientation was visited once.
+and 150$^\circ$, in this order for almost all links, and each orientation was visited once.
 \item At each orientation, one capture of about 2 seconds was recorded, which contains
 roughly 1000 packets. The captures of a link are about 6 seconds apart.
 \item At 64 of the links, 0$^\circ$ and 180$^\circ$ were recorded as well.
@@ -240,8 +245,8 @@ About 94\% of the packets are 40 MHz High Throughput (HT40) data frames with 113
 subcarriers, and most of the remaining packets are 20 MHz beacons with 56 usable subcarriers.
 The two kinds of frames are analyzed separately. The HT40 frames are used for the main
 results and the beacons serve as a secondary check. We note that we only use a link when
-every one of its orientation files has at least 100 HT40 packets, which leaves 408 links, or
-at least 8 beacons, which leaves 417 links.
+every one of its orientation files has at least 100 HT40 packets, which removes 16 links and
+leaves 408, or at least 8 beacons, which leaves 417 links.
 
 \subsection{Fingerprint and Distance}
 
@@ -290,7 +295,9 @@ re-orientation cost the link?
 
 We note that the environment resembles a small office. The pooled rms delay spread of the
 links, estimated from the correlation of the power across subcarriers, is about 26 ns, which
-is close to model C of the IEEE 802.11n channel models \cite{erceg2004}.
+is close to model C of the IEEE 802.11n channel models \cite{erceg2004}. The estimates of
+the individual links have a median of about 27 ns, and 90\% of them lie between about 14 and
+41 ns.
 
 \subsection{Fingerprints at Different Orientations}
 
