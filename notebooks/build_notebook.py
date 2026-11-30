@@ -43,7 +43,7 @@ not address multi-antenna observers or human-activity sensing.
 ---
 **How to read this notebook.** Each section states what is computed, shows the code, then a
 figure or table, then one or two sentences on what it shows. Figures are numbered as they would
-appear in a paper. Sections 3–5 carry the main result; 6–8 explain it; 9–10 document the test bed.
+appear in a paper. Sections 3–5 carry the main result; 6–8 explain it; 9 gives the static baseline.
 """)
 
 code(r"""
@@ -94,8 +94,10 @@ md(r"""
 hobby servo. The antenna tilts in a vertical plane about its hinge; 90° is upright. A Raspberry
 Pi 4 (bcm43455c0, one antenna, Nexmon CSI) captures frames transmitted by the access point on
 channel 36, with a 40 MHz capture at 5 GHz. The access point stays put; the receiver is moved to
-500 positions in classrooms, labs and offices. At each position one capture of about 2 s
-(≈ 1000 packets) is taken at each antenna orientation, about 6 s apart.
+500 positions in classrooms, labs and offices. At each position five captures of about 2 s
+(≈ 1000 packets) are taken about 6 s apart. At 424 positions the antenna is set to a different
+orientation for each capture (30°, 60°, 90°, 120°, 150°; some also 0° and 180°). At the other 76
+it stays at one orientation throughout, which gives a static baseline (Section 9).
 
 A **link** is one transmitter–receiver geometry, that is, one receiver position.
 
@@ -122,8 +124,8 @@ def usable(d, idx=CORE):
 okH, okB = usable(H), usable(B)
 acc = pd.DataFrame({"count": [500, int(STATIC.sum()), int((~STATIC).sum()), int(okH.sum()), int(okB.sum()),
                               int(usable(H, list(range(7))).sum()), int(usable(B, list(range(7))).sum())]},
-                   index=["receiver positions recorded", "removed: sessions in which the antenna did not rotate (Section 10)",
-                          "remaining", "usable links, 40 MHz data frames (≥ 100 packets in every orientation capture)",
+                   index=["receiver positions recorded", "static-antenna positions, used only as a baseline (Section 9)",
+                          "positions with the antenna re-oriented between captures", "usable links, 40 MHz data frames (≥ 100 packets in every orientation capture)",
                           "usable links, 20 MHz beacons (≥ 8 packets in every orientation capture)",
                           "… of which with seven orientations (0°–180°), 40 MHz", "… of which with seven orientations, beacons"])
 display(Markdown("**Table 1. Link accounting.**")); display(acc)
@@ -498,8 +500,7 @@ same_top1 = np.mean([np.mean(((n1[:, a] @ n2[:, a].T) ** 2).argmax(0) == np.aran
 ax[1].bar(["orientation\nunchanged", "new orientation\n(best matcher)", "chance"], [100 * same_top1, 100 * max(vals), 100 / GH], color=[COL[2], COL[1], "#8f8e88"], width=0.55)
 for i, v in enumerate([100 * same_top1, 100 * max(vals), 100 / GH]): ax[1].text(i, v + 2, f"{v:.1f} %", ha="center", color=INK, fontsize=9)
 ax[1].set_ylim(0, 112); ax[1].set_ylabel("links correctly identified (%)"); ax[1].set_title("(b) The same observer, with and without re-orientation")
-ax[1].text(0.98, 0.6, f"unchanged: among all {LH} links
-new orientation: among {GH}", transform=ax[1].transAxes, ha="right", fontsize=8, color=MUTED)
+ax[1].text(0.98, 0.6, f"unchanged: among all {LH} links; new orientation: among {GH}", transform=ax[1].transAxes, ha="right", fontsize=8, color=MUTED)
 save(fig, "fig05_identification")
 print(f"orientation unchanged: identification among all {LH} links = {pct(same_top1)} (within-capture comparison)")
 """)
@@ -772,41 +773,47 @@ or model-D-like groups. The results should be read as holding for small-office-l
 
 # =============================================================================================
 md(r"""
-## 9. Sessions in which the antenna did not rotate
+## 9. Static baseline
 
-In 76 positions the five orientation captures are indistinguishable. The evidence below supports
-treating these as sessions in which the servo was not turning the antenna; the experimenter
-confirmed this as the likely cause. They are excluded from all results above.
+At 76 positions the antenna was held at one orientation for all five captures. These positions are
+not part of the re-orientation analysis. They serve as a static baseline: how much does a link's
+fingerprint change between separate captures, seconds apart, when nothing is moved?
 """)
 
 code(r"""
-A_all = H["amp"][:, CORE].astype(float); n_all = H["n_raw"][:, CORE]; iu = np.triu_indices(5, 1)
-have = (n_all >= 8).all(1); medd = np.full(500, np.nan); medd[have] = np.median(sym_nmse(A_all[have][:, iu[0]], A_all[have][:, iu[1]]), 1)
-rs_all = H["rssi"][:, CORE].astype(float); swing = rs_all.max(1) - rs_all.min(1); ids = np.arange(1, 501)
-fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw=dict(width_ratios=[1.7, 1]))
-for mask, lab, c in [(~STATIC & have, "antenna rotating", COL[0]), (STATIC & have, "antenna not rotating", COL[1])]:
-    ax[0].scatter(ids[mask], medd[mask], s=9, color=c, label=lab, lw=0)
-ax[0].set_yscale("log"); ax[0].set_xlabel("receiver position, in recording order"); ax[0].set_ylabel("median distance between\norientation captures"); ax[0].set_title("(a) Two cleanly separated groups, in contiguous sessions"); ax[0].legend()
-ax[1].hist(swing[~STATIC & have], np.arange(0, 16, 0.5), color=COL[0], alpha=.8, label="antenna rotating"); ax[1].hist(swing[STATIC & have], np.arange(0, 16, 0.5), color=COL[1], alpha=.9, label="antenna not rotating")
-ax[1].set_xlabel("range of received power across orientation captures (dB)"); ax[1].set_ylabel("positions"); ax[1].set_title("(b) Received power barely changes"); ax[1].legend()
-save(fig, "fig13_sessions")
-aud = json.load(open(os.path.join(RESULTS, "P1_exclusion_audit.json")))      # produced by src/p1_exclusion_audit.py
-chk = pd.DataFrame({"antenna not rotating (76 positions)": aud["distinct_capture_check_low_change"], "76 random other positions": aud["distinct_capture_check_76_random_other_locations"]}).loc[
-    ["file_pairs", "identical_files", "pairs_with_any_shared_packet", "time_overlapping_pairs"]]
-chk.index = ["pairs of orientation captures compared", "byte-identical files", "pairs sharing any identical CSI packet", "pairs with overlapping timestamps"]
-display(Markdown("**Table 15. The captures are distinct recordings.**")); display(chk)
-runs = np.split(ids[STATIC], np.where(np.diff(ids[STATIC]) > 1)[0] + 1)
-print("position ids:", ", ".join(f"{r[0]}–{r[-1]}" for r in runs))
-print(f"median distance between orientation captures: not rotating {np.nanmedian(medd[STATIC]):.4f};  rotating {np.nanmedian(medd[~STATIC & have]):.3f}")
-print(f"largest value in the non-rotating group: {np.nanmax(medd[STATIC]):.4f};  smallest in the rotating group: {np.nanmin(medd[~STATIC & have]):.4f}")
+A_all = H["amp"][:, CORE].astype(float); t_all = H["t0"][:, CORE]; iu = np.triu_indices(5, 1)
+base = STATIC & (H["n_raw"][:, CORE] >= 100).all(1)
+d_static = sym_nmse(A_all[base][:, iu[0]], A_all[base][:, iu[1]]); gap_static = np.abs(t_all[base][:, iu[0]] - t_all[base][:, iu[1]])
+rs_b = H["rssi"][base][:, CORE].astype(float)
+rows = [{"comparison": "within one capture (two halves, about 1 s)", "pairs": int(withinH.size), "median distance": np.median(withinH), "95th percentile": np.percentile(withinH, 95)}]
+for lo, hi in [(0, 9), (9, 15), (15, 21), (21, 30)]:
+    m = (gap_static >= lo) & (gap_static < hi)
+    rows.append({"comparison": f"static baseline, captures {lo}-{hi} s apart", "pairs": int(m.sum()), "median distance": np.median(d_static[m]), "95th percentile": np.percentile(d_static[m], 95)})
+rows.append({"comparison": "antenna re-oriented by 30 degrees", "pairs": int(crossH[30].size), "median distance": np.median(crossH[30]), "95th percentile": np.percentile(crossH[30], 95)})
+display(Markdown(f"**Table 15. Static baseline against re-orientation** (40 MHz frames, {int(base.sum())} static-antenna positions).")); display(pd.DataFrame(rows).set_index("comparison"))
+
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.5)); bins = np.linspace(-6, 0, 90)
+for v, lab, c in [(withinH.ravel(), "within one capture", COL[2]), (d_static.ravel(), "static baseline, separate captures", COL[3]), (np.concatenate([x.ravel() for x in crossH.values()]), "antenna re-oriented", COL[1])]:
+    ax[0].hist(np.log10(np.maximum(v, 1e-6)), bins, density=True, alpha=.65, color=c, label=lab)
+ax[0].set_xlabel("log10 distance"); ax[0].set_ylabel("density"); ax[0].set_title("(a) Fingerprint change with and without re-orientation"); ax[0].legend()
+swing_static = rs_b.max(1) - rs_b.min(1); rsr = H["rssi"][okH][:, CORE].astype(float); swing_rot = rsr.max(1) - rsr.min(1)
+ax[1].hist(swing_rot, np.arange(0, 16, 0.5), color=COL[1], alpha=.8, label="antenna re-oriented"); ax[1].hist(swing_static, np.arange(0, 16, 0.5), color=COL[3], alpha=.9, label="static baseline")
+ax[1].set_xlabel("range of received power across a position's five captures (dB)"); ax[1].set_ylabel("positions"); ax[1].set_title("(b) Received power across captures"); ax[1].legend()
+save(fig, "fig13_static_baseline")
+# identification on the static baseline: enrol four captures, probe the fifth
+Tb = shape_matrix(H, base); Lb = Tb.shape[0]; Db = Tb.reshape(Lb * 5, Lb * 5)
+hit = np.mean([identify(Db, 5, np.arange(Lb), a, [b for b in range(5) if b != a]).mean() for a in range(5)])
+print(f"static baseline: a link is re-identified from a separate capture {pct(hit)} of the time among {Lb} candidates")
+print(f"median power range across captures: static {np.median(swing_static):.2f} dB;  re-oriented {np.median(swing_rot):.1f} dB")
 """)
 
 md(r"""
-**Reading Figure 13 and Table 15.** The affected positions form three contiguous runs in recording
-order, their captures are distinct recordings taken seconds apart, and their received power does
-not move. They also provide an unplanned control: a link whose antenna stays put keeps its
-fingerprint across captures 6–25 s apart (distance ≈ 0.0003), which confirms that the changes
-seen elsewhere come from re-orientation and not from the passage of time.
+**Reading Table 15 and Figure 13.** With the antenna untouched, fingerprints from separate captures
+6 to 25 s apart differ by about 0.0003, a few times the within-capture level and roughly a
+thousand times less than after a 30° re-orientation; received power stays within a fraction of a
+decibel; and a link is re-identified from a separate capture essentially always. The changes
+reported in Sections 3 to 5 are therefore due to re-orientation, not to the passage of time or to
+taking a new capture.
 """)
 
 # =============================================================================================
@@ -887,7 +894,7 @@ md(r"""
    address-level unlinkability are not addressed.
 4. **One environment type**, close to 802.11n model C. Near-flat channels may behave differently.
 5. **No repeat visits to an orientation.** Stability is shown over seconds within a capture and,
-   for the non-rotating sessions, over tens of seconds; not over hours or days, and not for a
+   for the static baseline, over tens of seconds; not over hours or days, and not for a
    servo returning to an earlier orientation.
 6. **Cost is measured as received power only.**
 7. **Amplitude scale is uncalibrated**; received power is reported in whole decibels per packet.

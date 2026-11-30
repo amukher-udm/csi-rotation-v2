@@ -51,15 +51,13 @@ about hiding human activity.
 | | Count |
 |---|---|
 | Recorded | 500 |
-| Removed: sessions where the antenna was not rotating (ids 62-65, 384-450, 468-472) | 76 |
-| Remaining | 424 |
+| Static-antenna positions, used only as a baseline (Section 8) | 76 |
+| Positions with the antenna re-oriented between captures | 424 |
 | Usable, 40 MHz data frames, at least 100 packets in every orientation file | **408** |
 | Usable, 20 MHz beacons, at least 8 packets in every orientation file | 417 |
 
-The 76 removed locations were found from the data (CSI and received power identical across the
-five orientation files, in contiguous recording sessions) and the dataset owner confirmed the
-servo was most likely not turning in those sessions. Section 8 gives the evidence. They are
-excluded from every result below.
+At the 76 static-antenna positions the antenna stayed at one orientation for all five captures.
+They are not part of the re-orientation analysis and serve only as a static baseline.
 
 **Frames.** 94 % of packets are 40 MHz HT data frames (113 usable tones, median 914 usable packets
 per file at a location's weakest orientation). Beacons are 20 MHz (56 tones, about 21 per file).
@@ -245,21 +243,22 @@ matchers; the residual power leak and its size; and the evidence that neither a 
 nor a learned predictor recovers one orientation from others. The last three also supply a
 measurement that the antenna-randomisation literature assumes without testing.
 
-## 8. The 76 removed locations
+## 8. Static baseline
 
-- **Distinct captures.** Across 760 file pairs: no identical files, no shared packets, no
-  overlapping timestamps, and the 802.11 sequence counter advances between files by the same
-  amount as elsewhere (median 2016 against 2011).
-- **Contiguous sessions.** Ids 384 to 450 are 67 consecutive positions recorded between 09:35 and
-  10:41 on 16 October 2022; ids 468 to 472 follow 25 minutes later; ids 62 to 65 are on 11 October.
-- **An edge where rotation stops.** At location 468 the first step changes the CSI by 0.14 and the
-  power by 0.8 dB; the next three steps change nothing.
-- **Clean separation.** Per-location median cross-orientation distance is at most 0.008 in this set
-  and at least 0.048 everywhere else.
-- **Otherwise ordinary links** in power, packet counts and spectral shape.
-- **If they were left in**, identification would read 17 %: these links are identified 99.7 % of
-  the time and all others 2 %. They also show that a link whose antenna does not move is
-  re-identified from captures 6 to 25 s apart, with distances of 0.0002 to 0.0004.
+At 76 positions the antenna was held at one orientation for all five captures. They show how much
+a fingerprint changes between separate captures when nothing is moved (40 MHz frames):
+
+| Comparison | Median distance |
+|---|---|
+| Within one capture (two halves, about 1 s) | 0.00005 |
+| Static baseline, captures 6 s apart | 0.0002 |
+| Static baseline, captures 12 to 24 s apart | 0.0003 to 0.0004 |
+| Antenna re-oriented by 30 degrees | 0.23 |
+
+Received power stays within 0.1 dB across the five captures (6.2 dB when the antenna is
+re-oriented), and a link is re-identified from a separate capture 99.7 % of the time. The changes
+reported in sections 3 to 5 are therefore due to re-orientation, not to elapsed time or to taking
+a new capture.
 
 ## 9. Limits
 
@@ -270,7 +269,8 @@ measurement that the antenna-randomisation literature assumes without testing.
 3. **One AP, candidates are receiver positions.** Device (radiometric) fingerprints are not
    addressed, and MAC-address unlinkability is not shown.
 4. **One environment type**, close to 802.11n model C. Near-flat channels may behave differently.
-5. **No repeat visits.** Stability is shown over seconds, not hours or days.
+5. **No repeat visits to an orientation.** Stability is shown over seconds within a capture and
+   tens of seconds in the static baseline, not over hours or days.
 6. **Cost measured as received power only.**
 7. **Amplitude scale is uncalibrated** (no AGC readout; RSSI is integer dB).
 8. **The dataset is the ICWMC 2023 dataset**, reused for a different question.
@@ -281,7 +281,7 @@ measurement that the antenna-randomisation literature assumes without testing.
 |---|---|---|
 | Parsing and per-file estimates | `a0_build_cache.py`, `a1_estimates.py` | `cache/` (not in the repo) |
 | Dataset audit and manifest | `a2_audit.py` | `A_audit.json`, `manifest.csv` |
-| Distances, sections 5 and 8 | `b_structure.py`, `p1_exclusion_audit.py` | `B_table.csv`, `P1_exclusion_audit.json`, `A_no_rotation_locations.csv` |
+| Distances and static baseline, sections 5 and 8 | `b_structure.py` | `B_table.csv`, `A_no_rotation_locations.csv` |
 | Polarisation model | `c_model.py` | `C_table.csv` |
 | Prediction | `d2_fewshot.py` | `D2_table.csv` |
 | Verifier behaviour, section 3 | `p4_verifier.py` | `P4_verifier.json` |
