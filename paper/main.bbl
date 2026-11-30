@@ -57,14 +57,24 @@ P.~Y. Chan, A.~I.-C. Lai, P.-Y. Wu, and R.-B. Wu, ``Physical tampering
 Y.~Ma, G.~Zhou, and S.~Wang, ``{WiFi} sensing with channel state information: A
   survey,'' \emph{ACM Computing Surveys}, vol.~52, no.~3, 2019.
 
-\bibitem{axe200}
-{TP-Link}, ``Archer {AXE200} {Omni}: {AXE11000} tri-band {Wi-Fi} {6E} router,''
-  \url{https://www.tp-link.com/us/home-networking/wifi-router/archer-axe200-omni/}.
+\bibitem{cominelli2021}
+M.~Cominelli, F.~Kosterhon, F.~Gringoli, R.~{Lo Cigno}, and A.~Asadi, ``{IEEE}
+  802.11 {CSI} randomization to preserve location privacy: An empirical
+  evaluation in different scenarios,'' \emph{Computer Networks}, vol. 191,
+  2021.
+
+\bibitem{jiang2024}
+J.~Jiang \emph{et~al.}, ``{WiCloak}: Protect location privacy of {WiFi}
+  devices,'' in \emph{Proc. ACM/IEEE IPSN}, 2024.
 
 \bibitem{meng2023}
 X.~Meng, J.~Zhou, X.~Liu, X.~Tong, W.~Qu, and J.~Wang, ``{Secur-Fi}: A secure
   wireless sensing system based on commercial {Wi-Fi} devices,'' in \emph{Proc.
   IEEE INFOCOM}, 2023.
+
+\bibitem{axe200}
+{TP-Link}, ``Archer {AXE200} {Omni}: {AXE11000} tri-band {Wi-Fi} {6E} router,''
+  \url{https://www.tp-link.com/us/home-networking/wifi-router/archer-axe200-omni/}.
 
 \bibitem{mukherjee2023}
 A.~Mukherjee, T.~Moody, M.~Strawn, and M.~Osti, ``Anti-spoofing for
@@ -85,16 +95,6 @@ Y.~Pan, Z.~Xu, M.~Li, and L.~Lazos, ``Man-in-the-middle attack resistant secret
 \bibitem{melcher2020}
 J.~Melcher \emph{et~al.}, ``Demo: {iJam} with channel randomization,'' arXiv
   preprint arXiv:2007.03201, 2020.
-
-\bibitem{cominelli2021}
-M.~Cominelli, F.~Kosterhon, F.~Gringoli, R.~{Lo Cigno}, and A.~Asadi, ``{IEEE}
-  802.11 {CSI} randomization to preserve location privacy: An empirical
-  evaluation in different scenarios,'' \emph{Computer Networks}, vol. 191,
-  2021.
-
-\bibitem{jiang2024}
-J.~Jiang \emph{et~al.}, ``{WiCloak}: Protect location privacy of {WiFi}
-  devices,'' in \emph{Proc. ACM/IEEE IPSN}, 2024.
 
 \bibitem{stephan2025}
 P.~Stephan, F.~Euchner, and S.~ten Brink, ``{CSI} obfuscation: Single-antenna
