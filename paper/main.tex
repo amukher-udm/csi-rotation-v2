@@ -21,7 +21,7 @@
 
 \begin{document}
 
-\title{TiltShield: Antenna Re-Orientation as a Defense\\ against Wi-Fi CSI Fingerprinting}
+\title{Antenna Re-Orientation as a Defense against\\ Wi-Fi CSI Fingerprinting: A Measurement Study}
 
 \author{\IEEEauthorblockN{Anonymous Author(s)}
 \IEEEauthorblockA{\textit{Submitted for double-blind review}}}
@@ -30,19 +30,19 @@
 
 \begin{abstract}
 The Channel State Information (CSI) of a Wi-Fi link is widely used as a fingerprint of the
-link, with applications in physical layer authentication and indoor localization. However,
-the same fingerprint allows a passive observer within range to recognize a link and follow a
-device over time, without any cooperation from the transmitter. Existing defenses modify the
-transmitted waveform or require additional antennas and a receiver that knows a secret
-schedule. We propose TiltShield, a simple defense in which the Access Point (AP) re-orients
-one of its stock antennas to change the CSI fingerprint of its links. TiltShield needs no
-change to the waveform or to the legitimate receiver. We mount one antenna of a commodity AP
-on a servo motor and conduct real-world experiments on 408 indoor links in classrooms, labs,
-and offices, with a single-antenna receiver recording the CSI at five antenna orientations.
-Our evaluation shows that a passive observer that has enrolled four orientations of every
+link, with applications in physical layer authentication and indoor localization. The same
+fingerprint also allows a passive observer within range to recognize a link. This paper
+investigates what happens to the CSI fingerprint of a link when the Access Point (AP)
+re-orients one of its antennas, and whether this can serve as a defense against CSI
+fingerprinting. We mount one antenna of a commodity AP on a servo motor and conduct
+real-world experiments on 408 indoor links in classrooms, labs, and offices, with a
+single-antenna receiver recording the CSI at five antenna orientations. Our measurements
+show that, after a re-orientation, the fingerprint of a link is as different from its
+enrolled fingerprint as the fingerprint of a different link. This has two security
+implications. First, a passive observer that has enrolled four orientations of every
 candidate link identifies a link at the fifth orientation within about two percentage points
-of a random guess, even when it uses matchers that were trained to be robust to rotation. At
-the same time, a fingerprint verifier that is almost error free while the antenna is untouched
+of a random guess, even when it uses matchers that were trained to be robust to rotation.
+Second, a fingerprint verifier that is almost error free while the antenna is untouched
 reaches an equal error rate of close to 50\% after a re-orientation, which means that systems
 that rely on CSI fingerprints must enroll again when the antenna moves. We believe our
 findings can serve as a guideline for future defenses that change the state of the transmit
@@ -75,40 +75,40 @@ some recent APs already re-orient their antennas automatically with internal mot
 \cite{axe200}. This poses an interesting question. Can an AP protect the fingerprint of its
 links simply by re-orienting an antenna that it already has?
 
-In this paper, we propose TiltShield, a defense against CSI fingerprinting based on antenna
-re-orientation. The main idea is as follows. The AP tilts one of its external antennas to a
-different orientation with a motor. The legitimate receiver sees an ordinary channel and
-estimates it from the preamble as usual, so no change is needed to the waveform or to the
-receiver. A passive observer, however, now measures a CSI that no longer matches the
-fingerprint it has enrolled for the link. To evaluate TiltShield, we mount one external
-antenna of a commodity AP on a servo motor and tilt it to five orientations that are
-30$^\circ$ apart, while a single-antenna receiver records the CSI. We repeat this for 408
-receiver locations, where each location gives one link.
+In this paper, we look into this question with a measurement study. The main idea is as
+follows. If the AP tilts one of its external antennas to a different orientation, the
+legitimate receiver still sees an ordinary channel and estimates it from the preamble as
+usual, so no change is needed to the waveform or to the receiver. A passive observer,
+however, may now measure a CSI that no longer matches the fingerprint it has enrolled for
+the link. To measure whether this is the case, we mount one external antenna of a commodity
+AP on a servo motor and tilt it to five orientations that are 30$^\circ$ apart, while a
+single-antenna receiver records the CSI. We repeat this for 408 receiver locations, where
+each location gives one link.
 
-Our main results are as follows:
+Our main measurements are as follows:
 \begin{itemize}
 \item \textbf{The fingerprint does not survive.} After the antenna is re-oriented, the
 fingerprint of a link is as far from its enrolled fingerprint as the fingerprint of a
 different link is.
-\item \textbf{Unlinkability.} A passive single-antenna observer that has enrolled four
-orientations of every candidate link identifies a link at the fifth orientation about 2 to 3\%
-of the time among 81 candidates, where a random guess is correct 1.2\% of the time. This
-holds even for learned matchers that were trained to be robust to rotation.
+\item \textbf{Identification by an observer.} A passive single-antenna observer that has
+enrolled four orientations of every candidate link identifies a link at the fifth
+orientation about 2 to 3\% of the time among 81 candidates, where a random guess is correct
+1.2\% of the time. This holds even for learned matchers that were trained to be robust to
+rotation.
 \item \textbf{Effect on fingerprint verifiers.} A verifier that is almost error free while
-the antenna is untouched has an equal error rate of close to 50\% at a new orientation. An AP
-that runs TiltShield therefore cannot be combined with a fingerprint verifier unless the
-verifier enrolls again after every re-orientation.
+the antenna is untouched has an equal error rate of close to 50\% at a new orientation, and
+enrolling more orientations does not help.
 \end{itemize}
 
 We also show that a polarization model does not explain the change, that the fingerprint at a
 new orientation cannot be predicted from the other orientations of the link, and that a
-re-orientation costs the link little received power on average. We note that TiltShield is
-complementary to antenna-domain defenses such as Secur-Fi \cite{meng2023}, which protect the
-people in a room from being sensed and not the fingerprint of the link itself.
+re-orientation costs the link little received power on average. We note that this paper
+does not build a defense system. It provides the measurements that such a system would rely
+on, and is complementary to antenna-domain defenses such as Secur-Fi \cite{meng2023}.
 
 The rest of the paper is organized as follows. Section~\ref{sec:related} reviews the related
-work. Section~\ref{sec:method} describes TiltShield and the test bed.
-Section~\ref{sec:eval} presents the evaluation. Section~\ref{sec:conclusion} concludes the
+work. Section~\ref{sec:method} describes the measurement setup.
+Section~\ref{sec:eval} presents the measurements and their security implications. Section~\ref{sec:conclusion} concludes the
 paper.
 
 \section{Related Work}
@@ -147,31 +147,31 @@ reflecting surface next to the router. Re-orienting the antennas of an AP has al
 studied as a way to improve the throughput \cite{jian2017,taya2026,rotatable2026}, which does
 not consider the CSI as a fingerprint.
 
-TiltShield is different from all of the above in that it protects the fingerprint of a
-static link by re-orienting one stock antenna, and in that it is evaluated on 408 links with
-the probe orientation held out. Compared to Secur-Fi, TiltShield considers the fingerprint of
-the link instead of the sensing of people, uses one antenna instead of switching among four,
-and needs no change at the legitimate receiver. As such, it is complementary to existing
-antenna-domain defenses, and our measurements also provide evidence for the independence of
-antenna states that such defenses rely on.
+Our work is different from all of the above in that it measures, on 408 links, how the
+fingerprint of a link at one antenna orientation relates to its fingerprint at another, with
+the probe orientation held out. Compared to Secur-Fi, we consider the fingerprint of the link
+instead of the sensing of people, and the re-orientation of one stock antenna instead of
+switching among four. As such, our work is complementary to existing antenna-domain defenses,
+and our measurements provide evidence for the independence of antenna states that such
+defenses rely on.
 
-\section{TiltShield}
+\section{Measurement Setup}
 \label{sec:method}
 
-\subsection{Overview and Threat Model}
+\subsection{Problem Setting}
 
 A \emph{link} refers to the AP and one receiver location, and the \emph{fingerprint} of a
-link at an orientation is an estimate of its CSI obtained from a short capture of frames. In
-TiltShield, the AP changes the orientation of one of its antennas with a motor, and the
-defense holds as long as the antenna is at an orientation that the adversary has not
-enrolled. The adversary is a \emph{passive observer} with one single-antenna receiver that
+link at an orientation is an estimate of its CSI obtained from a short capture of frames. We
+consider an AP that changes the orientation of one of its antennas, and ask what happens at
+an orientation that was not enrolled. Two parties are of interest. The first is a
+\emph{passive observer} with one single-antenna receiver that
 wishes to recognize which link it is observing, for example to follow a device over time. We
 assume a strong observer within these limits. It has enrolled several orientations of every
 candidate link, knows that the antenna is being re-oriented, and may train its matcher on
-other links recorded under rotation. We also consider a \emph{verifier}, which has enrolled
+other links recorded under rotation. The second is a \emph{verifier}, which has enrolled
 the fingerprint of a link and accepts a probe if its distance to the enrolled fingerprint is
 below a threshold. This is the basic operation behind CSI-based authentication and
-localization, and it shows what TiltShield means for systems that rely on the fingerprint.
+localization.
 We note that an observer with multiple antennas is outside the scope of this paper.
 
 \subsection{Test Bed and Data Collection}
@@ -250,10 +250,10 @@ matchers on links that are not among the candidates, namely a Linear Discriminan
 (LDA) embedding and a neural embedding with a supervised contrastive loss. Both are trained to
 map the different orientations of a link close to each other.
 
-\section{Evaluation}
+\section{Measurements and Security Implications}
 \label{sec:eval}
 
-We evaluated TiltShield on the 408 links to answer a number of questions. Such
+We analyzed the fingerprints of the 408 links to answer a number of questions. Such
 questions include:
 \begin{itemize}
 \item How different is the fingerprint of a link at a new orientation, compared to the
@@ -337,7 +337,7 @@ captures, whereas it varies by a median of about 6 dB across the orientations of
 Therefore, the changes reported here are due to the re-orientation and not due to the passage
 of time.
 
-\subsection{Effect on Fingerprint Verifiers}
+\subsection{Implication 1: Fingerprint Verifiers}
 
 \begin{figure}[t]
 \centering
@@ -380,9 +380,9 @@ is what a verifier that guesses would achieve. Enrolling four orientations inste
 lowers the EER to about 47\%. This means that a CSI fingerprint is bound to the physical state
 of the antenna. An antenna that is knocked, adjusted, or deliberately moved invalidates the
 enrollment, and a system that relies on CSI fingerprints should enroll again after every
-re-orientation when it is used together with TiltShield.
+re-orientation.
 
-\subsection{Unlinkability Against a Passive Observer}
+\subsection{Implication 2: Identification by a Passive Observer}
 
 \begin{figure}[t]
 \centering
@@ -484,33 +484,36 @@ We measure the cost of a re-orientation in terms of the received power. On avera
 orientation chosen at random is only about 0.4 dB below the upright position, although about
 one in five choices is more than 3 dB below it. On the other hand, the upright position is
 not special. An AP that chooses at random between the two best orientations of a link is
-about 2 dB better off than an AP that stays upright. This means that TiltShield can be
-configured such that it costs the link very little, at the expense of fewer antenna states.
+about 2 dB better off than an AP that stays upright. This means that a re-orientation can be
+chosen such that it costs the link very little, at the expense of fewer antenna states.
+
+\subsection{Discussion}
+
+Our measurements suggest that antenna re-orientation is a promising basis for a defense, but
+a complete defense would need more than what is measured here. First, it needs a policy that
+decides when and how often to re-orient, since an observer that has already enrolled an
+orientation will recognize it. Second, it needs more than five antenna states, and it is
+unclear how many distinct fingerprints one antenna can provide and whether a fingerprint
+returns when the antenna returns to an earlier orientation, as each orientation was visited
+once. Third, the throughput of the link should be measured while the antenna moves during
+live traffic. Finally, an observer with multiple antennas was not tested.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-This paper presented TiltShield, a defense against Wi-Fi CSI fingerprinting in which the AP
-re-orients one of its stock antennas, with no change to the waveform or to the legitimate
-receiver. We mounted one antenna of a commodity AP on a servo motor and evaluated the idea on
-408 indoor links at five orientations. We found that, after a re-orientation, the fingerprint
-of a link is as different from its enrolled fingerprint as the fingerprint of a different
-link. As a result, a passive single-antenna observer identifies a link at an orientation that
-it has not enrolled within about two percentage points of a random guess, even with matchers
-that were trained to be robust to rotation. At the same time, a fingerprint verifier that is
-almost error free while the antenna is untouched reaches an equal error rate of close to 50\%
-at a new orientation, and has to enroll again.
-
-As a first study, this work has a clear scope. The antenna was set to five orientations that
-are 30$^\circ$ apart, so the number of distinct fingerprints that one antenna can provide is
-not resolved, and an observer that has already enrolled an orientation will recognize it. The
-observer has a single antenna, and observers with antenna arrays were not tested. Each
-orientation of a link was visited once, and the evaluation uses recorded captures and not an
-AP that re-orients its antenna during live traffic. Our future work includes measuring finer
-orientation steps and repeated visits to the same orientation, evaluating multi-antenna
-observers, and measuring the throughput of a link while TiltShield is running. We believe our
-findings can serve as a guideline for future defenses that change the state of the transmit
-antenna.
+This paper presented a measurement study of what happens to the CSI fingerprint of a Wi-Fi
+link when the antenna of the AP is re-oriented. We mounted one antenna of a commodity AP on a
+servo motor and recorded the CSI at a single-antenna receiver for five orientations on 408
+indoor links. We found that, after a re-orientation, the fingerprint of a link is as
+different from its enrolled fingerprint as the fingerprint of a different link. As a result,
+a passive single-antenna observer identifies a link at an orientation that it has not
+enrolled within about two percentage points of a random guess, even with matchers that were
+trained to be robust to rotation, and a fingerprint verifier that is almost error free while
+the antenna is untouched reaches an equal error rate of close to 50\% at a new orientation.
+Our future work includes measuring finer orientation steps and repeated visits to the same
+orientation, evaluating multi-antenna observers, and building a defense that re-orients the
+antenna during live traffic. We believe our findings can serve as a guideline for future
+defenses that change the state of the transmit antenna.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
