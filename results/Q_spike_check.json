@@ -1,0 +1,24 @@
+{
+ "20MHZ": {
+  "estimates_tones_off_pct": 0.012846865364850977,
+  "estimates_files_with_any_pct": 0.7194244604316548,
+  "estimates_worst_tone_share_of_files_pct": 0.5755395683453237,
+  "single_packets_tones_off_pct": 0.08789397053785543,
+  "single_packets_with_any_pct": 4.844124700239808,
+  "R30_as_used": 0.15558410359188612,
+  "L_as_used": 0.16528481061290112,
+  "R30_spike_repaired": 0.15560317457972683,
+  "L_spike_repaired": 0.16512540353437422
+ },
+ "HT40": {
+  "estimates_tones_off_pct": 0.005544301098198102,
+  "estimates_files_with_any_pct": 0.5783132530120482,
+  "estimates_worst_tone_share_of_files_pct": 0.38554216867469876,
+  "single_packets_tones_off_pct": 0.16270391299712123,
+  "single_packets_with_any_pct": 16.379518072289155,
+  "R30_as_used": 0.23025455263239897,
+  "L_as_used": 0.24463904722925012,
+  "R30_spike_repaired": 0.22990102827468173,
+  "L_spike_repaired": 0.24473974505989338
+ }
+}
