@@ -1,25 +1,39 @@
-# Can Wi-Fi CSI fingerprints identify a link after antenna re-orientation?
+# One antenna tilt, two security consequences: Wi-Fi CSI fingerprints do not survive re-orientation
 
 A measurement study on 408 indoor links, using the dataset collected for Mukherjee et al.,
 "Anti-Spoofing for Single-Antenna Devices using Rotational Channel State Information," ICWMC 2023.
 That paper matched CSI at corresponding antenna angles to authenticate a location. This study asks
-a different question of the same captures: does a fingerprint enrolled at some antenna
-orientations still identify the link at an orientation that was not enrolled?
+a different question of the same captures: what happens to a link's CSI fingerprint at an antenna
+orientation that was not enrolled?
 
 ## 1. Result in brief
 
-**It does not.** An observer who has enrolled four antenna orientations of every candidate link
-identifies a link at a fifth orientation 2 % of the time among 81 candidates, where guessing gives
-1.2 %. Amplitude, phase, delay-domain and combined matchers all land there, as do two learned
-embeddings trained for rotation invariance. Received power is the only cue that survives, weakly
-(verification AUC 0.59).
+**The finding.** After the AP's antenna is re-oriented by 30 degrees or more, a link's CSI
+fingerprint is as far from its enrolled fingerprint as a different link's is. The effect does not
+grow with angular separation, is not explained by a polarisation model, and cannot be predicted
+from other orientations.
 
-The reason is visible in the distances: the same link at another orientation is as far from its
-enrolled fingerprint as a different link is. The effect does not grow with angular separation, is
-not explained by a polarisation model, and cannot be predicted from other orientations.
+**Consequence 1: fingerprint-based security is only valid for the orientations enrolled.** A
+verifier tuned to accept a link at an unchanged orientation rejects that same link at a new
+orientation every time. Loosening it until 95 % of genuine links pass lets 94 % of impostors
+through. The equal error rate goes from 0 % to 48 %. Enrolling four orientations instead of one
+does not help.
 
-What this is not: a deployable privacy defence, a statement about multi-antenna observers, or a
-statement about antenna steps finer than 30 degrees.
+**Consequence 2: a passive fingerprinting observer cannot re-link the device.** An observer who
+has enrolled four orientations of every candidate link identifies a link at a fifth 2 % of the
+time among 81 candidates, where guessing gives 1.2 %. Amplitude, phase, delay-domain and combined
+matchers all land there, as do two learned embeddings trained for rotation invariance. Received
+power is the only cue that survives, weakly (verification AUC 0.59).
+
+**Relation to Secur-Fi.** Secur-Fi (INFOCOM 2023) switches among four transmit antennas to stop an
+eavesdropper sensing people. This study is complementary: it concerns the link's own fingerprint,
+uses re-orientation of one stock antenna, needs no receiver cooperation, and supplies a
+measurement of how different and how unpredictable the channel is across antenna states, which
+antenna-switching designs take for granted. Section 7 gives the comparison.
+
+**What this is not.** It is evidence for a mechanism from recorded data, not a built defence. It
+says nothing about multi-antenna observers, about orientation steps finer than 30 degrees, or
+about hiding human activity.
 
 ## 2. Test bed
 
@@ -44,7 +58,7 @@ statement about antenna steps finer than 30 degrees.
 
 The 76 removed locations were found from the data (CSI and received power identical across the
 five orientation files, in contiguous recording sessions) and the dataset owner confirmed the
-servo was most likely not turning in those sessions. Section 7 gives the evidence. They are
+servo was most likely not turning in those sessions. Section 8 gives the evidence. They are
 excluded from every result below.
 
 **Frames.** 94 % of packets are 40 MHz HT data frames (113 usable tones, median 914 usable packets
@@ -62,7 +76,44 @@ repairing the remainder changes no headline number.
 **Distance.** d = 1 - cos^2 between two unit-power amplitude profiles; 0 means identical shape.
 For complex CSI the best complex scalar and linear phase are applied first.
 
-## 3. Identification at an orientation that was not enrolled
+## 3. Consequence 1: fingerprint-based security is only valid for the orientations enrolled
+
+CSI fingerprints are used to authenticate a transmitter's location, to localise devices and to
+detect tampering. All of these compare a probe with an enrolled fingerprint and accept if the
+distance is below a threshold. The table shows what such a verifier does when the AP antenna's
+orientation differs from enrolment. Genuine probes are the same link at an orientation that was
+not enrolled; impostor probes are a different link at an enrolled orientation.
+
+| Verifier setting (40 MHz frames, 408 links) | Genuine link accepted | Impostor accepted |
+|---|---|---|
+| Threshold that accepts 99.9 % of genuine probes when orientation is unchanged (0.004) | 0 % | 0 % |
+| Threshold 0.03 (the ICWMC paper's value) | 0.4 % | 0.05 % |
+| Loosened until 50 % of genuine probes pass | 50 % | 47 % |
+| Loosened until 90 % of genuine probes pass | 90 % | 89 % |
+| Loosened until 95 % of genuine probes pass | 95 % | 94 % |
+
+| Equal error rate | 40 MHz frames | Beacons |
+|---|---|---|
+| Orientation unchanged (two halves of one capture) | 0.0 % | 0.3 % |
+| New orientation, one orientation enrolled | 48.8 % | 48.8 % |
+| New orientation, four orientations enrolled | 47.6 % | 48.6 % |
+
+- **A strict verifier locks the genuine link out.** At any threshold tight enough to be useful, a
+  link at a new orientation is rejected essentially always.
+- **A loose verifier stops discriminating.** Genuine and impostor acceptance rise together; there
+  is no threshold that separates them.
+- **Enrolling more orientations does not help.** The verifier still needs the exact orientation.
+- **Beacons behave the same**, with slightly higher acceptance of both genuine and impostor probes
+  at a fixed threshold because 20 MHz profiles are more alike in general (at 0.03: 5 % genuine,
+  4 % impostor).
+
+The practical reading: a fingerprint is bound to the antenna's physical state. An antenna that is
+knocked, adjusted or deliberately moved invalidates enrolment without any other change to the
+link. Schemes that rotate the antenna on purpose, such as the ICWMC paper's, depend on returning
+to exactly the enrolled orientations. This dataset has no repeat visits to an orientation, so how
+precisely a servo must return is not measured here.
+
+## 4. Consequence 2: a fingerprinting observer cannot re-link the device
 
 Protocol: 81 candidate links per gallery. Four orientations of each are enrolled; the probe is the
 fifth. Each orientation is held out in turn, folds are disjoint by location, and intervals are
@@ -99,7 +150,7 @@ delay profile.
 Because four of five orientations are enrolled, this is a conditional result: it describes the
 case where the probe orientation is new to the observer.
 
-## 4. Why the fingerprint does not transfer
+## 5. Why the fingerprint does not transfer
 
 **Distances.** Median shape distance, 40 MHz frames, 95 % CIs bootstrapped over locations.
 
@@ -142,7 +193,7 @@ of the indoor multipath field. This is a plausible explanation consistent with t
 result, alongside changes in polarisation and radiation pattern. The antenna geometry was not
 measured, so it is not demonstrated.
 
-## 5. Cost to the link
+## 6. Cost to the link
 
 Measured as received power only. Choosing an orientation uniformly at random costs 0.4 dB on
 average against upright. 20 % of choices are more than 3 dB below upright and 6 % more than 6 dB.
@@ -150,7 +201,22 @@ Choosing at random between a link's two best orientations is 1.9 dB better than 
 two states. Throughput, packet delivery and the effect on a separate intended receiver were not
 measured.
 
-## 6. Related work
+## 7. Relation to Secur-Fi and other work
+
+**Secur-Fi and this study side by side.**
+
+| | Secur-Fi (INFOCOM 2023) | This study |
+|---|---|---|
+| What is protected | People in the room: tracking, activity, breathing | The link's own fingerprint, and so the device's position |
+| Mechanism | Electronic switching among four separate antennas on a secret schedule | Re-orientation of a single stock antenna |
+| Added hardware | Switch board, microcontroller, four antennas | A servo on an existing antenna |
+| Legitimate receiver | Needs the secret schedule to undo the switching | Unchanged; it sees an ordinary channel |
+| Observer assumed | Multi-antenna, through a wall | Single antenna |
+| Evidence that antenna states differ | Shown on example traces | Measured on 408 links, with tests of whether one state predicts another |
+| Nature of the work | A built and evaluated system (2 rooms, 7 volunteers) | Measurements from recorded captures |
+
+The two address different leaks through related means. Secur-Fi does not consider whether a static
+link can be recognised; this study does not consider whether people can be sensed.
 
 Read status: **[read]** body text read (some partly through an automated summary);
 **[abstract]** abstract or search summary only.
@@ -179,7 +245,7 @@ matchers; the residual power leak and its size; and the evidence that neither a 
 nor a learned predictor recovers one orientation from others. The last three also supply a
 measurement that the antenna-randomisation literature assumes without testing.
 
-## 7. The 76 removed locations
+## 8. The 76 removed locations
 
 - **Distinct captures.** Across 760 file pairs: no identical files, no shared packets, no
   overlapping timestamps, and the 802.11 sequence counter advances between files by the same
@@ -195,7 +261,7 @@ measurement that the antenna-randomisation literature assumes without testing.
   the time and all others 2 %. They also show that a link whose antenna does not move is
   re-identified from captures 6 to 25 s apart, with distances of 0.0002 to 0.0004.
 
-## 8. Limits
+## 9. Limits
 
 1. **Five orientations at 30 degree spacing.** The angular width over which a fingerprint survives
    is unresolved. An observer who has already enrolled an orientation recognises it.
@@ -209,16 +275,17 @@ measurement that the antenna-randomisation literature assumes without testing.
 7. **Amplitude scale is uncalibrated** (no AGC readout; RSSI is integer dB).
 8. **The dataset is the ICWMC 2023 dataset**, reused for a different question.
 
-## 9. Files
+## 10. Files
 
 | Result | Script | Output |
 |---|---|---|
 | Parsing and per-file estimates | `a0_build_cache.py`, `a1_estimates.py` | `cache/` (not in the repo) |
 | Dataset audit and manifest | `a2_audit.py` | `A_audit.json`, `manifest.csv` |
-| Distances, sections 4 and 7 | `b_structure.py`, `p1_exclusion_audit.py` | `B_table.csv`, `P1_exclusion_audit.json`, `A_no_rotation_locations.csv` |
+| Distances, sections 5 and 8 | `b_structure.py`, `p1_exclusion_audit.py` | `B_table.csv`, `P1_exclusion_audit.json`, `A_no_rotation_locations.csv` |
 | Polarisation model | `c_model.py` | `C_table.csv` |
 | Prediction | `d2_fewshot.py` | `D2_table.csv` |
-| Identification, section 3 | `p2_identification.py`, `s2_privacy.py`, `p3_scaling.py` | `P2_identification.json`, `S2_privacy.json`, `P3_scaling.json` |
+| Verifier behaviour, section 3 | `p4_verifier.py` | `P4_verifier.json` |
+| Identification, section 4 | `p2_identification.py`, `s2_privacy.py`, `p3_scaling.py` | `P2_identification.json`, `S2_privacy.json`, `P3_scaling.json` |
 | Delay spread, spikes, packet counts, sample plots | `q_*.py` | `Q_*.json`, `figures/Q_*.png` |
 
 Thresholds live in `src/b_structure.py` (`MIN_PACKETS`, `static_locations`). Earlier write-ups

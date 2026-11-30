@@ -1,0 +1,110 @@
+{
+ "HT40": {
+  "n_links": 408,
+  "threshold_0.03_(ICWMC)": {
+   "threshold": 0.03,
+   "genuine_accepted_orientation_unchanged": 1.0,
+   "genuine_accepted_new_orientation_one_enrolled": 0.004166666666666667,
+   "genuine_accepted_new_orientation_four_enrolled": 0.015196078431372549,
+   "impostor_accepted_one_enrolled": 0.0004901960784313725,
+   "impostor_accepted_four_enrolled": 0.011764705882352941
+  },
+  "threshold_accepting_99.9pct_of_unchanged_genuine": {
+   "threshold": 0.0039223893138825355,
+   "genuine_accepted_orientation_unchanged": 0.9985294117647059,
+   "genuine_accepted_new_orientation_one_enrolled": 0.0,
+   "genuine_accepted_new_orientation_four_enrolled": 0.0,
+   "impostor_accepted_one_enrolled": 0.0,
+   "impostor_accepted_four_enrolled": 0.0
+  },
+  "loosened_to_accept_50pct_genuine_new_orientation": {
+   "one_enrolled": {
+    "threshold": 0.23467668109538287,
+    "impostor_accepted": 0.47205882352941175
+   },
+   "four_enrolled": {
+    "threshold": 0.12734415048161607,
+    "impostor_accepted": 0.4568627450980392
+   }
+  },
+  "loosened_to_accept_90pct_genuine_new_orientation": {
+   "one_enrolled": {
+    "threshold": 0.4512773322606662,
+    "impostor_accepted": 0.8892156862745098
+   },
+   "four_enrolled": {
+    "threshold": 0.24218659618959876,
+    "impostor_accepted": 0.8921568627450981
+   }
+  },
+  "loosened_to_accept_95pct_genuine_new_orientation": {
+   "one_enrolled": {
+    "threshold": 0.5130003168834717,
+    "impostor_accepted": 0.9426470588235294
+   },
+   "four_enrolled": {
+    "threshold": 0.2814713202350113,
+    "impostor_accepted": 0.9401960784313725
+   }
+  },
+  "equal_error_rate": {
+   "orientation_unchanged": 0.0,
+   "new_orientation_one_enrolled": 0.4883578431372549,
+   "new_orientation_four_enrolled": 0.4764705882352941
+  }
+ },
+ "20MHZ": {
+  "n_links": 417,
+  "threshold_0.03_(ICWMC)": {
+   "threshold": 0.03,
+   "genuine_accepted_orientation_unchanged": 0.9990407673860912,
+   "genuine_accepted_new_orientation_one_enrolled": 0.050359712230215826,
+   "genuine_accepted_new_orientation_four_enrolled": 0.17410071942446043,
+   "impostor_accepted_one_enrolled": 0.039328537170263786,
+   "impostor_accepted_four_enrolled": 0.1553956834532374
+  },
+  "threshold_accepting_99.9pct_of_unchanged_genuine": {
+   "threshold": 0.022883779846135568,
+   "genuine_accepted_orientation_unchanged": 0.9985611510791367,
+   "genuine_accepted_new_orientation_one_enrolled": 0.030215827338129497,
+   "genuine_accepted_new_orientation_four_enrolled": 0.10695443645083932,
+   "impostor_accepted_one_enrolled": 0.02014388489208633,
+   "impostor_accepted_four_enrolled": 0.09688249400479616
+  },
+  "loosened_to_accept_50pct_genuine_new_orientation": {
+   "one_enrolled": {
+    "threshold": 0.16049987187457665,
+    "impostor_accepted": 0.47817745803357314
+   },
+   "four_enrolled": {
+    "threshold": 0.07024076544471569,
+    "impostor_accepted": 0.4805755395683453
+   }
+  },
+  "loosened_to_accept_90pct_genuine_new_orientation": {
+   "one_enrolled": {
+    "threshold": 0.384354242142659,
+    "impostor_accepted": 0.894484412470024
+   },
+   "four_enrolled": {
+    "threshold": 0.17286173335021554,
+    "impostor_accepted": 0.8752997601918465
+   }
+  },
+  "loosened_to_accept_95pct_genuine_new_orientation": {
+   "one_enrolled": {
+    "threshold": 0.46010406023475015,
+    "impostor_accepted": 0.9448441247002398
+   },
+   "four_enrolled": {
+    "threshold": 0.2129069228718364,
+    "impostor_accepted": 0.939568345323741
+   }
+  },
+  "equal_error_rate": {
+   "orientation_unchanged": 0.0028776978417266188,
+   "new_orientation_one_enrolled": 0.48764988009592325,
+   "new_orientation_four_enrolled": 0.48609112709832136
+  }
+ }
+}
