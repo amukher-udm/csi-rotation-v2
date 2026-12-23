@@ -1,0 +1,386 @@
+{
+ "reading_rule": {
+  "mostly_lasts_if_share_kept_at_least": 0.8,
+  "mostly_fades_if_share_kept_below": 0.5
+ },
+ "choose_lower_score_upper": {
+  "n_locations": 408,
+  "on_spot": 2.821,
+  "on_spot_ci": [
+   2.728,
+   2.92
+  ],
+  "carried": 0.151,
+  "carried_ci": [
+   -0.135,
+   0.416
+  ],
+  "possible": 2.817,
+  "possible_ci": [
+   2.728,
+   2.914
+  ],
+  "same": 0.304,
+  "same_ci": [
+   0.26,
+   0.35
+  ],
+  "share_kept": 0.053,
+  "share_kept_ci": [
+   -0.047,
+   0.147
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.409,
+  "share_of_locations_within_1db_of_possible": 0.4
+ },
+ "choose_upper_score_lower": {
+  "n_locations": 408,
+  "on_spot": 2.817,
+  "on_spot_ci": [
+   2.729,
+   2.916
+  ],
+  "carried": 0.147,
+  "carried_ci": [
+   -0.118,
+   0.391
+  ],
+  "possible": 2.821,
+  "possible_ci": [
+   2.728,
+   2.921
+  ],
+  "same": 0.304,
+  "same_ci": [
+   0.26,
+   0.35
+  ],
+  "share_kept": 0.052,
+  "share_kept_ci": [
+   -0.042,
+   0.139
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.444,
+  "share_of_locations_within_1db_of_possible": 0.392
+ },
+ "choose_lower_score_lower": {
+  "n_locations": 408,
+  "on_spot": 2.821,
+  "on_spot_ci": [
+   2.728,
+   2.92
+  ],
+  "carried": 2.821,
+  "carried_ci": [
+   2.728,
+   2.921
+  ],
+  "possible": 2.821,
+  "possible_ci": [
+   2.728,
+   2.921
+  ],
+  "same": 0.998,
+  "same_ci": [
+   0.993,
+   1.0
+  ],
+  "share_kept": 1.0,
+  "share_kept_ci": [
+   1.0,
+   1.0
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.0,
+  "share_of_locations_within_1db_of_possible": 1.0
+ },
+ "choose_whole_40mhz_score_upper": {
+  "n_locations": 408,
+  "on_spot": 2.39,
+  "on_spot_ci": [
+   2.311,
+   2.471
+  ],
+  "carried": 2.056,
+  "carried_ci": [
+   1.886,
+   2.238
+  ],
+  "possible": 2.817,
+  "possible_ci": [
+   2.728,
+   2.914
+  ],
+  "same": 0.62,
+  "same_ci": [
+   0.573,
+   0.664
+  ],
+  "share_kept": 0.73,
+  "share_kept_ci": [
+   0.677,
+   0.78
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.118,
+  "share_of_locations_within_1db_of_possible": 0.748
+ },
+ "references_on_upper_half": {
+  "average_gain_of_a_random_tilt": -1.006,
+  "best_single_tilt_for_all_locations": 90,
+  "its_gain": -0.623,
+  "choice_borrowed_from_another_location": -0.935,
+  "chosen_tilt_counts_30_60_90_120_150": [
+   66,
+   87,
+   101,
+   97,
+   57
+  ]
+ },
+ "choose_by_beacon_rssi_score_upper": {
+  "n_locations": 401,
+  "on_spot": 2.737,
+  "on_spot_ci": [
+   2.647,
+   2.832
+  ],
+  "carried": 0.084,
+  "carried_ci": [
+   -0.196,
+   0.354
+  ],
+  "possible": 2.816,
+  "possible_ci": [
+   2.727,
+   2.907
+  ],
+  "same": 0.287,
+  "same_ci": [
+   0.242,
+   0.332
+  ],
+  "share_kept": 0.03,
+  "share_kept_ci": [
+   -0.071,
+   0.125
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.424,
+  "share_of_locations_within_1db_of_possible": 0.374
+ },
+ "choose_by_beacon_rssi_score_lower": {
+  "n_locations": 401,
+  "on_spot": 2.737,
+  "on_spot_ci": [
+   2.647,
+   2.832
+  ],
+  "carried": 2.779,
+  "carried_ci": [
+   2.683,
+   2.88
+  ],
+  "possible": 2.807,
+  "possible_ci": [
+   2.715,
+   2.905
+  ],
+  "same": 0.928,
+  "same_ci": [
+   0.9,
+   0.953
+  ],
+  "share_kept": 0.99,
+  "share_kept_ci": [
+   0.985,
+   0.995
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.002,
+  "share_of_locations_within_1db_of_possible": 0.995
+ },
+ "rssi_check_residual_db": {
+  "rssi_covers_whole_40mhz": 0.528,
+  "rssi_covers_lower_half_only": 2.056
+ },
+ "choose_lower_score_upper_if_rssi_covers_lower_half_only": {
+  "n_locations": 408,
+  "on_spot": 2.39,
+  "on_spot_ci": [
+   2.311,
+   2.471
+  ],
+  "carried": 1.113,
+  "carried_ci": [
+   0.782,
+   1.448
+  ],
+  "possible": 3.743,
+  "possible_ci": [
+   3.624,
+   3.862
+  ],
+  "same": 0.409,
+  "same_ci": [
+   0.363,
+   0.458
+  ],
+  "share_kept": 0.297,
+  "share_kept_ci": [
+   0.209,
+   0.385
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.333,
+  "share_of_locations_within_1db_of_possible": 0.483
+ },
+ "decay_5mhz_blocks": [
+  {
+   "separation_mhz": 0.0,
+   "n_pairs": 6,
+   "carried": 3.299,
+   "carried_ci": [
+    3.25,
+    3.347
+   ],
+   "possible": 3.3,
+   "share_kept": 1.0,
+   "share_kept_ci": [
+    1.0,
+    1.0
+   ],
+   "same": 0.992,
+   "same_ci": [
+    0.988,
+    0.995
+   ]
+  },
+  {
+   "separation_mhz": 6.3,
+   "n_pairs": 10,
+   "carried": 1.313,
+   "carried_ci": [
+    1.207,
+    1.428
+   ],
+   "possible": 3.292,
+   "share_kept": 0.399,
+   "share_kept_ci": [
+    0.368,
+    0.431
+   ],
+   "same": 0.473,
+   "same_ci": [
+    0.454,
+    0.494
+   ]
+  },
+  {
+   "separation_mhz": 12.7,
+   "n_pairs": 8,
+   "carried": -0.379,
+   "carried_ci": [
+    -0.559,
+    -0.209
+   ],
+   "possible": 3.283,
+   "share_kept": -0.116,
+   "share_kept_ci": [
+    -0.17,
+    -0.063
+   ],
+   "same": 0.295,
+   "same_ci": [
+    0.273,
+    0.32
+   ]
+  },
+  {
+   "separation_mhz": 19.3,
+   "n_pairs": 6,
+   "carried": -0.886,
+   "carried_ci": [
+    -1.101,
+    -0.674
+   ],
+   "possible": 3.3,
+   "share_kept": -0.269,
+   "share_kept_ci": [
+    -0.334,
+    -0.203
+   ],
+   "same": 0.235,
+   "same_ci": [
+    0.211,
+    0.263
+   ]
+  },
+  {
+   "separation_mhz": 25.5,
+   "n_pairs": 4,
+   "carried": -0.981,
+   "carried_ci": [
+    -1.247,
+    -0.729
+   ],
+   "possible": 3.334,
+   "share_kept": -0.294,
+   "share_kept_ci": [
+    -0.374,
+    -0.217
+   ],
+   "same": 0.234,
+   "same_ci": [
+    0.203,
+    0.267
+   ]
+  },
+  {
+   "separation_mhz": 31.6,
+   "n_pairs": 2,
+   "carried": -0.687,
+   "carried_ci": [
+    -1.018,
+    -0.363
+   ],
+   "possible": 3.337,
+   "share_kept": -0.206,
+   "share_kept_ci": [
+    -0.305,
+    -0.109
+   ],
+   "same": 0.265,
+   "same_ci": [
+    0.221,
+    0.306
+   ]
+  }
+ ],
+ "control_antenna_did_not_turn": {
+  "n_locations": 76,
+  "on_spot": 0.114,
+  "on_spot_ci": [
+   0.09,
+   0.144
+  ],
+  "carried": 0.005,
+  "carried_ci": [
+   -0.034,
+   0.038
+  ],
+  "possible": 0.117,
+  "possible_ci": [
+   0.095,
+   0.141
+  ],
+  "same": 0.316,
+  "same_ci": [
+   0.211,
+   0.434
+  ],
+  "share_kept": 0.047,
+  "share_kept_ci": [
+   -0.277,
+   0.346
+  ],
+  "share_of_locations_worse_than_average_tilt": 0.474,
+  "share_of_locations_within_1db_of_possible": 0.987
+ },
+ "verdict": "mostly fades"
+}
