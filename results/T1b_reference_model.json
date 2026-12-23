@@ -1,0 +1,416 @@
+{
+ "note": "Exploratory, decided after seeing T1. Gains are over a randomly picked tilt.",
+ "delay_spread_ns": 25.6,
+ "measured": {
+  "n": 408,
+  "halves": {
+   "kept_db": 1.16,
+   "kept_ci": [
+    0.87,
+    1.43
+   ],
+   "possible_db": 3.82,
+   "share_kept": 0.3,
+   "share_ci": [
+    0.23,
+    0.37
+   ],
+   "same_tilt": 0.3
+  },
+  "by_separation": [
+   {
+    "mhz": 0.0,
+    "kept_db": 4.91,
+    "kept_ci": [
+     4.82,
+     5.0
+    ],
+    "possible_db": 4.91,
+    "same_tilt": 0.992,
+    "same_ci": [
+     0.988,
+     0.995
+    ]
+   },
+   {
+    "mhz": 6.3,
+    "kept_db": 2.91,
+    "kept_ci": [
+     2.78,
+     3.05
+    ],
+    "possible_db": 4.89,
+    "same_tilt": 0.473,
+    "same_ci": [
+     0.454,
+     0.494
+    ]
+   },
+   {
+    "mhz": 12.7,
+    "kept_db": 1.21,
+    "kept_ci": [
+     1.01,
+     1.39
+    ],
+    "possible_db": 4.87,
+    "same_tilt": 0.295,
+    "same_ci": [
+     0.273,
+     0.32
+    ]
+   },
+   {
+    "mhz": 19.3,
+    "kept_db": 0.72,
+    "kept_ci": [
+     0.51,
+     0.95
+    ],
+    "possible_db": 4.91,
+    "same_tilt": 0.235,
+    "same_ci": [
+     0.211,
+     0.263
+    ]
+   },
+   {
+    "mhz": 25.5,
+    "kept_db": 0.67,
+    "kept_ci": [
+     0.41,
+     0.94
+    ],
+    "possible_db": 4.99,
+    "same_tilt": 0.234,
+    "same_ci": [
+     0.203,
+     0.267
+    ]
+   },
+   {
+    "mhz": 31.6,
+    "kept_db": 0.97,
+    "kept_ci": [
+     0.64,
+     1.3
+    ],
+    "possible_db": 4.99,
+    "same_tilt": 0.265,
+    "same_ci": [
+     0.221,
+     0.306
+    ]
+   }
+  ]
+ },
+ "every_tilt_a_new_channel": {
+  "n": 20000,
+  "halves": {
+   "kept_db": 1.05,
+   "kept_ci": [
+    1.01,
+    1.08
+   ],
+   "possible_db": 3.79,
+   "share_kept": 0.28,
+   "share_ci": [
+    0.27,
+    0.29
+   ],
+   "same_tilt": 0.31
+  },
+  "by_separation": [
+   {
+    "mhz": 0.0,
+    "kept_db": 4.96,
+    "kept_ci": [
+     4.94,
+     4.97
+    ],
+    "possible_db": 4.96,
+    "same_tilt": 1.0,
+    "same_ci": [
+     1.0,
+     1.0
+    ]
+   },
+   {
+    "mhz": 6.3,
+    "kept_db": 2.96,
+    "kept_ci": [
+     2.94,
+     2.98
+    ],
+    "possible_db": 4.96,
+    "same_tilt": 0.47,
+    "same_ci": [
+     0.468,
+     0.473
+    ]
+   },
+   {
+    "mhz": 12.7,
+    "kept_db": 1.19,
+    "kept_ci": [
+     1.16,
+     1.22
+    ],
+    "possible_db": 4.96,
+    "same_tilt": 0.297,
+    "same_ci": [
+     0.294,
+     0.301
+    ]
+   },
+   {
+    "mhz": 19.3,
+    "kept_db": 0.57,
+    "kept_ci": [
+     0.54,
+     0.61
+    ],
+    "possible_db": 4.96,
+    "same_tilt": 0.245,
+    "same_ci": [
+     0.241,
+     0.249
+    ]
+   },
+   {
+    "mhz": 25.5,
+    "kept_db": 0.37,
+    "kept_ci": [
+     0.33,
+     0.4
+    ],
+    "possible_db": 4.96,
+    "same_tilt": 0.228,
+    "same_ci": [
+     0.225,
+     0.233
+    ]
+   },
+   {
+    "mhz": 31.6,
+    "kept_db": 0.3,
+    "kept_ci": [
+     0.26,
+     0.35
+    ],
+    "possible_db": 4.95,
+    "same_tilt": 0.222,
+    "same_ci": [
+     0.216,
+     0.227
+    ]
+   }
+  ]
+ },
+ "simulated_room_los": {
+  "n": 500,
+  "halves": {
+   "kept_db": 3.59,
+   "kept_ci": [
+    3.36,
+    3.82
+   ],
+   "possible_db": 4.71,
+   "share_kept": 0.76,
+   "share_ci": [
+    0.73,
+    0.8
+   ],
+   "same_tilt": 0.51
+  },
+  "by_separation": [
+   {
+    "mhz": 0.0,
+    "kept_db": 5.01,
+    "kept_ci": [
+     4.89,
+     5.12
+    ],
+    "possible_db": 5.01,
+    "same_tilt": 0.994,
+    "same_ci": [
+     0.991,
+     0.996
+    ]
+   },
+   {
+    "mhz": 6.3,
+    "kept_db": 4.61,
+    "kept_ci": [
+     4.48,
+     4.74
+    ],
+    "possible_db": 5.0,
+    "same_tilt": 0.736,
+    "same_ci": [
+     0.718,
+     0.754
+    ]
+   },
+   {
+    "mhz": 12.7,
+    "kept_db": 4.03,
+    "kept_ci": [
+     3.88,
+     4.19
+    ],
+    "possible_db": 5.0,
+    "same_tilt": 0.581,
+    "same_ci": [
+     0.556,
+     0.607
+    ]
+   },
+   {
+    "mhz": 19.3,
+    "kept_db": 3.49,
+    "kept_ci": [
+     3.3,
+     3.68
+    ],
+    "possible_db": 5.01,
+    "same_tilt": 0.474,
+    "same_ci": [
+     0.442,
+     0.507
+    ]
+   },
+   {
+    "mhz": 25.5,
+    "kept_db": 3.05,
+    "kept_ci": [
+     2.82,
+     3.28
+    ],
+    "possible_db": 5.03,
+    "same_tilt": 0.408,
+    "same_ci": [
+     0.372,
+     0.446
+    ]
+   },
+   {
+    "mhz": 31.6,
+    "kept_db": 2.78,
+    "kept_ci": [
+     2.53,
+     3.04
+    ],
+    "possible_db": 5.06,
+    "same_tilt": 0.363,
+    "same_ci": [
+     0.32,
+     0.407
+    ]
+   }
+  ]
+ },
+ "simulated_room_nlos": {
+  "n": 500,
+  "halves": {
+   "kept_db": 3.37,
+   "kept_ci": [
+    3.11,
+    3.64
+   ],
+   "possible_db": 5.25,
+   "share_kept": 0.64,
+   "share_ci": [
+    0.6,
+    0.69
+   ],
+   "same_tilt": 0.46
+  },
+  "by_separation": [
+   {
+    "mhz": 0.0,
+    "kept_db": 5.86,
+    "kept_ci": [
+     5.73,
+     5.98
+    ],
+    "possible_db": 5.86,
+    "same_tilt": 0.998,
+    "same_ci": [
+     0.996,
+     0.999
+    ]
+   },
+   {
+    "mhz": 6.3,
+    "kept_db": 4.93,
+    "kept_ci": [
+     4.77,
+     5.09
+    ],
+    "possible_db": 5.84,
+    "same_tilt": 0.649,
+    "same_ci": [
+     0.63,
+     0.669
+    ]
+   },
+   {
+    "mhz": 12.7,
+    "kept_db": 3.7,
+    "kept_ci": [
+     3.49,
+     3.91
+    ],
+    "possible_db": 5.83,
+    "same_tilt": 0.478,
+    "same_ci": [
+     0.453,
+     0.504
+    ]
+   },
+   {
+    "mhz": 19.3,
+    "kept_db": 2.87,
+    "kept_ci": [
+     2.62,
+     3.12
+    ],
+    "possible_db": 5.86,
+    "same_tilt": 0.392,
+    "same_ci": [
+     0.363,
+     0.422
+    ]
+   },
+   {
+    "mhz": 25.5,
+    "kept_db": 2.3,
+    "kept_ci": [
+     2.04,
+     2.61
+    ],
+    "possible_db": 5.9,
+    "same_tilt": 0.339,
+    "same_ci": [
+     0.306,
+     0.372
+    ]
+   },
+   {
+    "mhz": 31.6,
+    "kept_db": 1.82,
+    "kept_ci": [
+     1.49,
+     2.16
+    ],
+    "possible_db": 5.95,
+    "same_tilt": 0.297,
+    "same_ci": [
+     0.258,
+     0.338
+    ]
+   }
+  ]
+ }
+}

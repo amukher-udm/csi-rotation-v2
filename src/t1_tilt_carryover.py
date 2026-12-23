@@ -135,8 +135,8 @@ def figure(out, tag):
         if pred:
             for room, ls in (("LOS", "-"), ("NLOS", "--")):
                 p = pred["rooms"][room]["decay_5mhz_blocks"]; ax[k].plot([r["separation_mhz"] for r in p], [r[key] for r in p], color=grey, ls=ls, label=f"simulation, {'with' if room == 'LOS' else 'no'} line of sight")
-        ax[k].set_xlabel("Distance between the two 5 MHz blocks (MHz)"); ax[k].set_ylabel(name); ax[k].set_ylim(0); ax[k].spines[["top", "right"]].set_visible(False)
-    ax[1].axhline(0.2, color=grey, lw=0.8, ls=":"); ax[1].text(max(x), 0.21, "chance", ha="right", va="bottom", color=grey, fontsize=8); ax[0].legend(frameon=False, fontsize=8)
+        ax[k].set_xlabel("Distance between the two 5 MHz blocks (MHz)"); ax[k].set_ylabel(name); ax[k].spines[["top", "right"]].set_visible(False)
+    ax[0].axhline(0, color=grey, lw=0.8); ax[1].set_ylim(0); ax[1].axhline(0.2, color=grey, lw=0.8, ls=":"); ax[1].text(max(x), 0.21, "chance", ha="right", va="bottom", color=grey, fontsize=8); ax[0].legend(frameon=False, fontsize=8)
     fig.tight_layout(); fig.savefig(os.path.join(FIGURES, f"{tag}_tilt_carryover.png"), dpi=160)
 
 
