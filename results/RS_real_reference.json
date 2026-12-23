@@ -1,0 +1,13 @@
+{
+ "n_locations": 408,
+ "shape_correlation": {
+  "30": 0.049,
+  "60": 0.011,
+  "90": 0.03,
+  "120": 0.018
+ },
+ "change_30deg_over_other_location": 0.937,
+ "share_explained": {
+  "straight_line_60": -0.389
+ }
+}

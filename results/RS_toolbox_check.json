@@ -1,0 +1,56 @@
+{
+  "ModelB": {
+    "rms_delay_toolbox_ns": 15.659052531734238,
+    "rms_delay_rays_ns": 15.659701147381542,
+    "max_freq_corr_difference": 0.010633210398088677,
+    "mean_spatial_corr_difference_single_cluster_taps": 0.0044144173024300076,
+    "max_spatial_corr_difference_single_cluster_taps": 0.024088799547787088,
+    "mean_spatial_corr_difference_all_taps": 0.014234832461231936,
+    "spatial_corr_first_tap_toolbox": [
+      0.87343595880824765,
+      0.64875142348898218,
+      0.45540975977645937
+    ],
+    "spatial_corr_first_tap_rays": [
+      0.87653566233348634,
+      0.64666558627373427,
+      0.43132096022867228
+    ]
+  },
+  "ModelC": {
+    "rms_delay_toolbox_ns": 33.46150876181045,
+    "rms_delay_rays_ns": 33.354046181606648,
+    "max_freq_corr_difference": 0.0093845019834195575,
+    "mean_spatial_corr_difference_single_cluster_taps": 0.007805892507466352,
+    "max_spatial_corr_difference_single_cluster_taps": 0.026553560557666944,
+    "mean_spatial_corr_difference_all_taps": 0.00826895054730184,
+    "spatial_corr_first_tap_toolbox": [
+      0.558152183509771,
+      0.21346716520497033,
+      0.11606660718576098
+    ],
+    "spatial_corr_first_tap_rays": [
+      0.5485448596963155,
+      0.20274891453530922,
+      0.14262016774342792
+    ]
+  },
+  "ModelD": {
+    "rms_delay_toolbox_ns": 50.003138591730476,
+    "rms_delay_rays_ns": 49.972534579972795,
+    "max_freq_corr_difference": 0.011371352874090274,
+    "mean_spatial_corr_difference_single_cluster_taps": 0.0094655698059797656,
+    "max_spatial_corr_difference_single_cluster_taps": 0.027218826384670033,
+    "mean_spatial_corr_difference_all_taps": 0.016659711302411506,
+    "spatial_corr_first_tap_toolbox": [
+      0.5892628818931942,
+      0.20379876277787806,
+      0.0768268069895403
+    ],
+    "spatial_corr_first_tap_rays": [
+      0.58720741960505263,
+      0.20678776867560125,
+      0.068936693537119023
+    ]
+  }
+}
