@@ -13,7 +13,7 @@ Average over the six channels (B, C, D, each with and without line of sight), 40
 | Antenna | Coherence angle 5.19 GHz | 2.44 GHz | Shape predicted, 30 degree spacing, 5.19 GHz | 2.44 GHz |
 |---|---|---|---|---|
 | Panel, centred | 41 | 44 | 94 % | 95 % |
-| Panel, 5 cm off centre | 18 | 30 | 73 % | 91 % |
+| Panel, 5 cm off centre | 18 | 30 | 73 % | 90 % |
 | Panel, 10 cm off centre | 10 | 19 | 37 % | 75 % |
 | Stick, wiper swing | 12 | 23 | 48 % | 83 % |
 | Stick, tilt without movement | 94 | 94 | 99 % | 99 % |
